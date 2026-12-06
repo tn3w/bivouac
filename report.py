@@ -188,7 +188,8 @@ def write_markdown(counts, statuses, sources, path):
             ["source", "places", "region", "licence", "attribution", "build"], source_rows
         ),
         "Every place lists its sources and their licences in the `sources` column;"
-        " use the data under those licences and keep the attribution.",
+        " use the data under those licences and keep the attribution."
+        " Country borders are made with Natural Earth.",
     ]
     path.write_text("\n\n".join(parts) + "\n")
 
@@ -203,7 +204,7 @@ def main():
 
     sources = read_sources(arguments.published)
     release = arguments.out / "release"
-    database = sqlite3.connect(arguments.out / "bivouac.sqlite")
+    database = sqlite3.connect(arguments.out / "bivouac.gpkg")
     counts = count_places(database)
     statuses = read_statuses(arguments.out / "raw", sources)
     write_markdown(counts, statuses, sources, release / "report.md")

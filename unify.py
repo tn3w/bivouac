@@ -2,21 +2,74 @@ import argparse
 import gzip
 import json
 import math
-import shutil
 import sqlite3
+import struct
 from collections import defaultdict
 from pathlib import Path
 
-from fetch import ROOT, distance, read_sources
+import numpy
+from matplotlib.path import Path as Outline
+
+from fetch import (
+    EVERY_PAGE,
+    ROOT,
+    WORLD,
+    bounds,
+    crawl,
+    distance,
+    fill,
+    read_sources,
+    rings,
+)
 
 MERGE_METERS = 30
 CELL_DEGREES = 0.0003
-SCHEMA = """
-CREATE TABLE places (
-    id INTEGER PRIMARY KEY, name TEXT, lat REAL, lon REAL, categories TEXT,
-    free INTEGER, sources TEXT, details TEXT
+OTHER = "other"
+NEARBY = [(0, 0), (0.1, 0), (-0.1, 0), (0, 0.1), (0, -0.1)]
+WGS84 = (
+    'GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563]],'
+    'PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433],AUTHORITY["EPSG","4326"]]'
+)
+SCHEMA = f"""
+PRAGMA application_id = 1196444487;
+PRAGMA user_version = 10300;
+CREATE TABLE gpkg_spatial_ref_sys (
+    srs_name TEXT NOT NULL, srs_id INTEGER PRIMARY KEY, organization TEXT NOT NULL,
+    organization_coordsys_id INTEGER NOT NULL, definition TEXT NOT NULL, description TEXT
 );
-CREATE VIRTUAL TABLE places_index USING rtree(id, min_lat, max_lat, min_lon, max_lon);
+INSERT INTO gpkg_spatial_ref_sys VALUES
+    ('Undefined Cartesian SRS', -1, 'NONE', -1, 'undefined', NULL),
+    ('Undefined geographic SRS', 0, 'NONE', 0, 'undefined', NULL),
+    ('WGS 84 geodetic', 4326, 'EPSG', 4326, '{WGS84}', NULL);
+CREATE TABLE gpkg_contents (
+    table_name TEXT PRIMARY KEY, data_type TEXT NOT NULL, identifier TEXT UNIQUE,
+    description TEXT DEFAULT '',
+    last_change DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    min_x DOUBLE, min_y DOUBLE, max_x DOUBLE, max_y DOUBLE,
+    srs_id INTEGER REFERENCES gpkg_spatial_ref_sys(srs_id)
+);
+INSERT INTO gpkg_contents (table_name, data_type, identifier, min_x, min_y, max_x, max_y,
+    srs_id) VALUES ('places', 'features', 'places', -180, -90, 180, 90, 4326);
+INSERT INTO gpkg_contents (table_name, data_type, identifier)
+    VALUES ('sources', 'attributes', 'sources');
+CREATE TABLE gpkg_geometry_columns (
+    table_name TEXT NOT NULL, column_name TEXT NOT NULL, geometry_type_name TEXT NOT NULL,
+    srs_id INTEGER NOT NULL, z TINYINT NOT NULL, m TINYINT NOT NULL,
+    PRIMARY KEY (table_name, column_name)
+);
+INSERT INTO gpkg_geometry_columns VALUES ('places', 'geom', 'POINT', 4326, 0, 0);
+CREATE TABLE gpkg_extensions (
+    table_name TEXT, column_name TEXT, extension_name TEXT NOT NULL,
+    definition TEXT NOT NULL, scope TEXT NOT NULL,
+    UNIQUE (table_name, column_name, extension_name)
+);
+INSERT INTO gpkg_extensions VALUES ('places', 'geom', 'gpkg_rtree_index',
+    'http://www.geopackage.org/spec120/#extension_rtree', 'write-only');
+CREATE TABLE places (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, geom POINT, name TEXT, lat DOUBLE, lon DOUBLE,
+    country TEXT, categories TEXT, free BOOLEAN, sources TEXT, details TEXT
+);
+CREATE VIRTUAL TABLE rtree_places_geom USING rtree(id, minx, maxx, miny, maxy);
 CREATE TABLE sources (
     name TEXT PRIMARY KEY, license TEXT, attribution TEXT, homepage TEXT, region TEXT
 );
@@ -65,22 +118,27 @@ def reference(record):
 
 
 def insert(database, record):
+    lat, lon = record["lat"], record["lon"]
+    header = struct.pack("<2sBBi", b"GP", 0, 1, 4326)
     row = (
+        header + struct.pack("<BIdd", 1, 1, lon, lat),
         record["name"],
-        record["lat"],
-        record["lon"],
+        lat,
+        lon,
         json.dumps(record["categories"]),
         record["free"],
         json.dumps([reference(record)], ensure_ascii=False),
         json.dumps({record["source"]: record["details"]}, ensure_ascii=False),
     )
     place = database.execute(
-        "INSERT INTO places (name, lat, lon, categories, free, sources, details)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO places (geom, name, lat, lon, categories, free, sources, details)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         row,
     ).lastrowid
-    spot = (place, record["lat"], record["lat"], record["lon"], record["lon"])
-    database.execute("INSERT INTO places_index VALUES (?, ?, ?, ?, ?)", spot)
+    database.execute(
+        "INSERT INTO rtree_places_geom VALUES (?, ?, ?, ?, ?)",
+        (place, lon, lon, lat, lat),
+    )
     return place
 
 
@@ -136,37 +194,51 @@ def unify(raw, database, sources):
         database.commit()
 
 
-def write_geojson(database, folder):
-    files = {}
-    rows = database.execute(
-        "SELECT id, name, lat, lon, categories, free, sources FROM places"
+def read_borders(definition):
+    borders = [
+        (fill(definition["code"], record), ring)
+        for record, _ in crawl(definition, WORLD, EVERY_PAGE, [])
+        for ring in rings(fill(definition["geometry"], record))
+    ]
+    return sorted(
+        borders, key=lambda border: Outline(border[1]).get_extents().size.prod()
     )
-    for place, name, lat, lon, categories, free, sources in rows:
-        properties = {
-            "id": place,
-            "name": name,
-            "free": None if free is None else bool(free),
-            "categories": json.loads(categories),
-            "sources": json.loads(sources),
-        }
-        point = {"type": "Point", "coordinates": [lon, lat]}
-        feature = {"type": "Feature", "geometry": point, "properties": properties}
-        for category in properties["categories"]:
-            if category not in files:
-                path = folder / f"{category}.geojson.gz"
-                files[category] = gzip.open(path, "wt", encoding="utf-8")
-                files[category].write('{"type":"FeatureCollection","features":[\n')
-            else:
-                files[category].write(",\n")
-            files[category].write(json.dumps(feature, ensure_ascii=False))
 
-    for file in files.values():
-        file.write("\n]}\n")
-        file.close()
+
+def claim(spots, borders):
+    owners = numpy.full(len(spots), -1)
+    lon, lat = spots[:, 0], spots[:, 1]
+    for number, (_, ring) in enumerate(borders):
+        south, west, north, east = bounds(ring)
+        near = (
+            (owners < 0) & (lon >= west) & (lon <= east) & (lat >= south) & (lat <= north)
+        )
+        near = numpy.flatnonzero(near)
+        inside = Outline(ring).contains_points(spots[near])
+        owners[near[inside]] = number
+    return owners
+
+
+def locate(spots, borders):
+    owners = numpy.full(len(spots), -1)
+    for shift in NEARBY:
+        pending = numpy.flatnonzero(owners < 0)
+        owners[pending] = claim(spots[pending] + shift, borders)
+    codes = numpy.array([code for code, _ in borders] + [OTHER], dtype=object)
+    return codes[owners]
+
+
+def assign_countries(database, borders):
+    rows = database.execute("SELECT id, lon, lat FROM places").fetchall()
+    spots = numpy.array([row[1:] for row in rows]).reshape(-1, 2)
+    codes = locate(spots, borders)
+    updates = zip(codes, (row[0] for row in rows))
+    database.executemany("UPDATE places SET country = ? WHERE id = ?", updates)
+    database.execute("CREATE INDEX places_country ON places (country)")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Merge downloads into one database")
+    parser = argparse.ArgumentParser(description="Merge downloads into one GeoPackage")
     parser.add_argument(
         "--published", action="store_true", help="skip local-only sources"
     )
@@ -174,12 +246,8 @@ def main():
     arguments = parser.parse_args()
 
     sources = read_sources(arguments.published)
-    release = arguments.out / "release"
-    shutil.rmtree(release, ignore_errors=True)
-    release.mkdir(parents=True)
-    path = arguments.out / "bivouac.sqlite"
+    path = arguments.out / "bivouac.gpkg"
     path.unlink(missing_ok=True)
-
     database = sqlite3.connect(path)
     database.executescript(SCHEMA)
     database.executemany(
@@ -187,7 +255,7 @@ def main():
         [
             (
                 name,
-                json.dumps(source["license"]),
+                source["license"],
                 source["attribution"],
                 source["homepage"],
                 source["region"],
@@ -195,16 +263,12 @@ def main():
             for name, source in sources.items()
         ],
     )
-    unify(arguments.out / "raw", database, sources)
-    database.commit()
-    write_geojson(database, release)
-    database.close()
 
-    with (
-        open(path, "rb") as plain,
-        gzip.open(release / "bivouac.sqlite.gz", "wb", 6) as packed,
-    ):
-        shutil.copyfileobj(plain, packed, 1 << 20)
+    unify(arguments.out / "raw", database, sources)
+    exports = json.loads((ROOT / "export.json").read_text())
+    assign_countries(database, read_borders(exports["borders"]))
+    database.commit()
+    database.close()
 
 
 if __name__ == "__main__":

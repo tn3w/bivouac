@@ -12,8 +12,10 @@ import zipfile
 from pathlib import Path
 
 import osmium
+import pyogrio
 import pytest
 
+import export
 import fetch
 import unify
 
@@ -750,8 +752,8 @@ def test_deduplication_uses_the_grid_and_the_index_answers_box_queries(tmp_path)
     assert sum(len(place["sources"]) == 2 for place in places) >= 4990
     assert 50000 <= len(places) <= 50010
     inside = database.execute(
-        "SELECT count(*) FROM places_index WHERE min_lat >= 52.4 AND max_lat <= 52.5"
-        " AND min_lon >= 13.2 AND max_lon <= 13.4"
+        "SELECT count(*) FROM rtree_places_geom WHERE miny >= 52.4 AND maxy <= 52.5"
+        " AND minx >= 13.2 AND maxx <= 13.4"
     ).fetchone()[0]
     expected = sum(
         52.4 <= place["lat"] <= 52.5 and 13.2 <= place["lon"] <= 13.4 for place in places
@@ -759,64 +761,101 @@ def test_deduplication_uses_the_grid_and_the_index_answers_box_queries(tmp_path)
     assert abs(inside - expected) <= 2 and inside > 100
 
 
+def test_countries_come_from_border_rings_with_enclaves_and_coast_tolerance():
+    square = [(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]
+    enclave = [(4, 4), (6, 4), (6, 6), (4, 6), (4, 4)]
+    borders = [("BB", enclave), ("AA", square)]
+    spots = unify.numpy.array([(1.0, 1.0), (5.0, 5.0), (10.05, 5.0), (50.0, 50.0)])
+
+    assert list(unify.locate(spots, borders)) == ["AA", "BB", "AA", "other"]
+    assert list(unify.locate(spots[:0], borders)) == []
+
+
+def read_gpx(archive, name, folder):
+    zipfile.ZipFile(archive).extract(name, folder)
+    meta, _, _, fields = pyogrio.raw.read(folder / name, layer="waypoints")
+    wanted = ("name", "desc", "link1_href", "sym", "type")
+    columns = [fields[list(meta["fields"]).index(field)] for field in wanted]
+    return [dict(zip(wanted, row)) for row in zip(*columns)]
+
+
+def test_exports_open_in_gdal(tmp_path):
+    records = [
+        spot("one", "1", 52.5, 13.4, name='Tap <"&> \x07'),
+        spot("two", "2", 52.5, 13.4, ("water", "toilet"), free=True),
+        spot("two", "3", -33.9, 151.2, ("camping",)),
+    ]
+    sources = write_raw(tmp_path / "raw", records)
+    package = tmp_path / "bivouac.gpkg"
+    database = sqlite3.connect(package)
+    database.executescript(unify.SCHEMA)
+    unify.unify(tmp_path / "raw", database, sources)
+    berlin = [(13, 52), (14, 52), (14, 53), (13, 53), (13, 52)]
+    unify.assign_countries(database, [("DE", berlin)])
+    database.commit()
+
+    export.write_gpx(database, {"water": "Drinking Water", "other": "Flag"}, tmp_path)
+    export.write_geojson(database, tmp_path)
+    database.close()
+
+    information = pyogrio.read_info(package, layer="places")
+    assert (information["driver"], information["crs"]) == ("GPKG", "EPSG:4326")
+    assert information["features"] == 2 and information["geometry_type"] == "Point"
+    assert information["capabilities"]["fast_spatial_filter"]
+    assert len(pyogrio.raw.read(package, layer="places", bbox=(13, 52, 14, 53))[2]) == 1
+
+    archives = sorted(path.name for path in tmp_path.glob("*.zip"))
+    assert archives == ["DE.gpx.zip", "other.gpx.zip"]
+    waypoints = read_gpx(tmp_path / "DE.gpx.zip", "water.gpx", tmp_path)
+    assert waypoints == [
+        {
+            "name": 'Tap <"&> ',
+            "desc": "free: yes; toilet, water; one, two",
+            "link1_href": "https://one/1",
+            "sym": "Drinking Water",
+            "type": "water",
+        }
+    ]
+    assert read_gpx(tmp_path / "DE.gpx.zip", "toilet.gpx", tmp_path)[0]["sym"] == "Flag"
+    features = json.loads(gzip.decompress((tmp_path / "water.geojson.gz").read_bytes()))
+    assert features["features"][0]["geometry"]["coordinates"] == [13.4, 52.5]
+
+
 def run(script, *arguments):
     subprocess.run([sys.executable, ROOT / script, *map(str, arguments)], check=True)
-
-
-def check_release(folder, minimum):
-    release = folder / "release"
-    packed = gzip.decompress((release / "bivouac.sqlite.gz").read_bytes())
-    (folder / "unpacked.sqlite").write_bytes(packed)
-    database = sqlite3.connect(folder / "unpacked.sqlite")
-    total = database.execute("SELECT count(*) FROM places").fetchone()[0]
-    summary = json.loads((release / "report.json").read_text())
-
-    assert total == summary["places"] >= minimum
-    assert sum(summary["categories"].values()) >= total
-    for name in ("map.png", "categories.png", "counts.png"):
-        assert (release / name).read_bytes().startswith(b"\x89PNG")
-    assert "| category | places |" in (release / "report.md").read_text()
-    for category, count in summary["categories"].items():
-        features = json.loads(
-            gzip.decompress((release / f"{category}.geojson.gz").read_bytes())
-        )["features"]
-        assert len(features) == count
-    return database, summary
-
-
-def test_unify_and_report_build_the_release_files(tmp_path):
-    sources = list(fetch.read_sources(published=True))[:2]
-    records = [
-        spot(sources[0], "1", 52.5, 13.4, name="Tap"),
-        spot(sources[1], "2", 52.5, 13.4, ("water", "toilet")),
-        spot(sources[1], "3", -33.9, 151.2, ("camping",)),
-    ]
-    write_raw(tmp_path / "raw", records)
-
-    run("unify.py", "--published", "--out", tmp_path)
-    run("report.py", "--published", "--out", tmp_path)
-
-    database, summary = check_release(tmp_path, 2)
-    assert summary["merged"] == 1 and summary["categories"]["water"] == 1
-    assert database.execute("SELECT count(*) FROM sources").fetchone()[0] >= 10
 
 
 def test_end_to_end_berlin(tmp_path):
     box = ",".join(map(str, BERLIN))
     run("fetch.py", "--published", "--bbox", box, "--pages", 2, "--out", tmp_path / "raw")
     run("unify.py", "--published", "--out", tmp_path)
+    run("export.py", "--out", tmp_path)
     run("report.py", "--published", "--out", tmp_path)
 
-    database, summary = check_release(tmp_path, 5000)
+    release = tmp_path / "release"
+    zipfile.ZipFile(release / "bivouac.gpkg.zip").extractall(tmp_path / "unpacked")
+    package = tmp_path / "unpacked" / "bivouac.gpkg"
+    summary = json.loads((release / "report.json").read_text())
+    assert pyogrio.read_info(package, layer="places")["features"] == summary["places"]
+    for name in ("map.png", "categories.png", "counts.png"):
+        assert (release / name).read_bytes().startswith(b"\x89PNG")
+    assert "| category | places |" in (release / "report.md").read_text()
+
     published = set(fetch.read_sources(published=True))
     assert set(summary["sources"]) <= published and summary["sources"]["osm"] > 5000
     assert {"water", "toilet", "shelter", "picnic"} <= set(summary["categories"])
     assert summary["merged"] > 100
+    for category, count in summary["categories"].items():
+        packed = (release / f"{category}.geojson.gz").read_bytes()
+        assert len(json.loads(gzip.decompress(packed))["features"]) == count
+    water = read_gpx(release / "DE.gpx.zip", "water.gpx", tmp_path)
+    assert len(water) == summary["categories"]["water"]
 
+    database = sqlite3.connect(package)
     south, west, north, east = BERLIN
     outside = database.execute(
         "SELECT count(*) FROM places"
-        " WHERE lat NOT BETWEEN ? AND ? OR lon NOT BETWEEN ? AND ?",
+        " WHERE lat NOT BETWEEN ? AND ? OR lon NOT BETWEEN ? AND ? OR country != 'DE'",
         (south, north, west, east),
     ).fetchone()[0]
     private = [

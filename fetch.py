@@ -224,8 +224,9 @@ def download(layer, scope, folder):
     body = filled(layer.get("body"), scope)
     stream = layer.get("stream", False)
 
+    pause = 0
     for attempt in range(4):
-        time.sleep(attempt**2 * 2)
+        time.sleep(max(pause, attempt**2 * 2))
         try:
             response = session.request(
                 "POST" if body else "GET",
@@ -244,6 +245,8 @@ def download(layer, scope, folder):
         except requests.RequestException as error:
             failure = error
             status = getattr(error.response, "status_code", 500)
+            wait = number(getattr(error.response, "headers", {}).get("Retry-After"))
+            pause = 0 if math.isnan(wait) else min(wait, 120)
             if status < 500 and status != 429:
                 break
     raise failure

@@ -65,6 +65,7 @@ jobs:
           path: build/raw
           merge-multiple: true
       - run: python unify.py --published
+      - run: python export.py
       - run: python report.py --published
       - name: Publish the release and delete older ones
         env:

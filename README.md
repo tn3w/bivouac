@@ -18,35 +18,50 @@ The pictures, counts, licences and attribution in the
 
 ## Use
 
+Every [release](https://github.com/tn3w/bivouac/releases/latest) holds three formats:
+
+| file                    | for                                                        |
+| ----------------------- | ---------------------------------------------------------- |
+| `<COUNTRY>.gpx.zip`     | OsmAnd, Organic Maps, Locus, Garmin and other map apps:    |
+|                         | one `<category>.gpx` of waypoints per ISO country code,    |
+|                         | `other.gpx.zip` for places outside every border            |
+| `<category>.geojson.gz` | web maps and scripts, the whole world per category         |
+| `bivouac.gpkg.zip`      | QGIS and GDAL: GeoPackage with every place and all details |
+
 ```sh
-curl -LO https://github.com/tn3w/bivouac/releases/latest/download/bivouac.sqlite.gz
-gunzip bivouac.sqlite.gz
-sqlite3 bivouac.sqlite "
-  SELECT name, lat, lon, free FROM places JOIN places_index USING (id)
-  WHERE min_lat > 52.4 AND max_lat < 52.6 AND min_lon > 13.3 AND max_lon < 13.5
+curl -LO https://github.com/tn3w/bivouac/releases/latest/download/DE.gpx.zip
+unzip DE.gpx.zip water.gpx
+```
+
+The GeoPackage is also a SQLite database:
+
+```sh
+sqlite3 bivouac.gpkg "
+  SELECT name, lat, lon, free FROM places JOIN rtree_places_geom USING (id)
+  WHERE miny > 52.4 AND maxy < 52.6 AND minx > 13.3 AND maxx < 13.5
     AND categories LIKE '%\"water\"%'"
 ```
 
 | `places` column | content                                                        |
 | --------------- | -------------------------------------------------------------- |
-| `id`            | row number, also the key of the R-tree `places_index`          |
 | `name`          | longest name any source gives                                  |
-| `lat`, `lon`    | WGS 84 position                                                |
+| `geom`          | point, also as `lat`, `lon` in WGS 84                          |
+| `country`       | ISO code from Natural Earth borders, or `other`                |
 | `categories`    | JSON list such as `["toilet","water"]`                         |
 | `free`          | 1 free, 0 paid, NULL unknown                                   |
 | `sources`       | JSON list of `source`, `id`, `url` and `license` per reference |
 | `details`       | JSON object with the original record of every source           |
 
-The table `sources` holds licence and attribution of every source. Each release also has
-one `<category>.geojson.gz` without `details`. Places of different sources that share a
-category and lie within 30 m are one place.
+The table `sources` holds licence and attribution of every source. Places of different
+sources that share a category and lie within 30 m are one place.
 
 ## Build
 
 ```sh
 pip install -r requirements.txt
 python fetch.py --bbox=52.3,13.0,52.7,13.8   # downloads to build/raw
-python unify.py                               # build/bivouac.sqlite, build/release
+python unify.py                               # build/bivouac.gpkg
+python export.py                              # GPX, GeoJSON in build/release
 python report.py                              # report and pictures
 python -m pytest
 ```

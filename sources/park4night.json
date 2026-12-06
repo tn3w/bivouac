@@ -12,6 +12,7 @@
   "grid": {
     "step": 5
   },
+  "workers": 2,
   "split": {
     "count": 200,
     "reach": "distance",
