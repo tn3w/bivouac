@@ -1,0 +1,29 @@
+{
+  "homepage": "https://foodsharing.de",
+  "region": "Germany, Austria, Switzerland",
+  "license": "proprietary",
+  "attribution": "foodsharing.de",
+  "publish": false,
+  "parent": {
+    "values": [
+      {
+        "kind": "food-share-points",
+        "page": "fairteiler"
+      },
+      {
+        "kind": "baskets",
+        "page": "essenskoerbe"
+      }
+    ]
+  },
+  "url": "https://foodsharing.de/api/map/markers/{parent.kind}",
+  "id": "{parent.kind}/{id}",
+  "name": "{name}",
+  "lat": "{lat}",
+  "lon": "{lon}",
+  "categories": [
+    "food"
+  ],
+  "free": true,
+  "link": "https://foodsharing.de/{parent.page}/{id}"
+}

@@ -1,0 +1,17 @@
+{
+  "homepage": "https://zanocujwlesie.lasy.gov.pl",
+  "region": "Poland",
+  "license": "public sector information (Lasy Państwowe)",
+  "attribution": "Zanocuj w lesie, Lasy Państwowe",
+  "publish": true,
+  "url": "https://api.wombato.com/api/v1/geofence/zwl/overlay?bbox=14,49,24.2,55",
+  "records": "features",
+  "id": "{properties.id}",
+  "name": "{properties.name}",
+  "geometry": "{geometry}",
+  "categories": [
+    "camping"
+  ],
+  "free": true,
+  "link": "https://zanocujwlesie.lasy.gov.pl/"
+}

@@ -1,0 +1,24 @@
+{
+  "homepage": "https://www.refugerestrooms.org",
+  "region": "North America, world",
+  "license": "unspecified open data",
+  "attribution": "REFUGE restrooms contributors",
+  "publish": true,
+  "url": "https://www.refugerestrooms.org/api/v1/restrooms?page={page}&per_page=100",
+  "paging": {
+    "start": 1
+  },
+  "id": "{id}",
+  "name": "{name}",
+  "lat": "{latitude}",
+  "lon": "{longitude}",
+  "categories": [
+    "toilet"
+  ],
+  "link": "https://www.refugerestrooms.org/restrooms/{id}",
+  "drop": [
+    "edit_id",
+    "upvote",
+    "downvote"
+  ]
+}

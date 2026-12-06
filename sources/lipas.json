@@ -1,0 +1,38 @@
+{
+  "homepage": "https://www.lipas.fi",
+  "region": "Finland",
+  "license": "CC-BY-4.0",
+  "attribution": "LIPAS, University of Jyväskylä",
+  "publish": true,
+  "url": "https://api.lipas.fi/v2/sports-sites?type-codes=202,206,301,302&page-size=100&page={page}",
+  "paging": {
+    "start": 1
+  },
+  "records": "items",
+  "require": {
+    "{status}": [
+      "active"
+    ]
+  },
+  "id": "{lipas-id}",
+  "name": "{name}",
+  "geometry": "{location.geometries.features.0.geometry}",
+  "categories": [
+    {
+      "from": "{type.type-code}",
+      "map": {
+        "202": "camping",
+        "206": "fire",
+        "301": "shelter",
+        "302": "hut"
+      }
+    }
+  ],
+  "free": "{properties.free-use?}",
+  "link": "https://lipas.fi/liikuntapaikat/{lipas-id}",
+  "drop": [
+    "email",
+    "phone-number",
+    "reservations-link"
+  ]
+}

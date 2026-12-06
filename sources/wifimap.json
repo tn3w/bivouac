@@ -1,0 +1,43 @@
+{
+  "homepage": "https://www.wifimap.io",
+  "region": "world",
+  "license": "proprietary",
+  "attribution": "WiFi Map",
+  "publish": false,
+  "parent": {
+    "parent": {
+      "url": "https://www.wifimap.io/",
+      "decode": [
+        "regex:\"buildId\":\"(?P<build>[^\"]+)\""
+      ]
+    },
+    "url": "https://api.wifimap.io/cities?page={page}&per_page=100",
+    "headers": {
+      "Origin": "https://www.wifimap.io"
+    },
+    "paging": {
+      "start": 1
+    },
+    "records": "data"
+  },
+  "coverage": [
+    "{parent.center_lng}",
+    "{parent.center_lat}"
+  ],
+  "url": "https://www.wifimap.io/_next/data/{parent.parent.build}/en/map/{parent.slug}.json?citySlug={parent.slug}",
+  "records": "pageProps.hotspotsList",
+  "id": "{uuid}",
+  "name": "{name}",
+  "lat": "{lat}",
+  "lon": "{lng}",
+  "categories": [
+    "wifi"
+  ],
+  "link": "https://www.wifimap.io/map/{parent.slug}",
+  "drop": [
+    "author*",
+    "user*",
+    "password*",
+    "tips"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "homepage": "https://www.toiletmap.org.uk",
+  "region": "United Kingdom",
+  "license": "unspecified open data",
+  "attribution": "The Great British Public Toilet Map, Public Convenience Ltd",
+  "publish": true,
+  "url": "https://www.toiletmap.org.uk/api",
+  "body": {
+    "query": "query ($page: Int) { loos(filters: { active: true }, pagination: { limit: 100, page: $page }) { loos { id name location { lat lng } noPayment paymentDetails openingTimes accessible babyChange radar notes } } }",
+    "variables": {
+      "page": "{page}"
+    }
+  },
+  "paging": {
+    "start": 1
+  },
+  "records": "data.loos.loos",
+  "id": "{id}",
+  "name": "{name}",
+  "lat": "{location.lat}",
+  "lon": "{location.lng}",
+  "categories": [
+    "toilet"
+  ],
+  "free": "{noPayment}",
+  "link": "https://www.toiletmap.org.uk/loos/{id}"
+}

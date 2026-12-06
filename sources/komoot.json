@@ -1,0 +1,32 @@
+{
+  "homepage": "https://www.komoot.com",
+  "region": "world",
+  "license": "proprietary",
+  "attribution": "komoot",
+  "publish": false,
+  "url": "https://www.komoot.com/api/v007/highlights/?center={lat},{lon}&max_distance={radius}&limit=100&page={page}",
+  "grid": {
+    "step": 2
+  },
+  "paging": {
+    "limit": 16
+  },
+  "records": "_embedded.items",
+  "split": {
+    "total": "page.totalElements",
+    "count": 1601
+  },
+  "id": "{id}",
+  "name": "{name}",
+  "lat": "{mid_point.lat}",
+  "lon": "{mid_point.lng}",
+  "categories": [
+    "highlight"
+  ],
+  "link": "https://www.komoot.com/highlight/{id}",
+  "drop": [
+    "creator",
+    "_embedded",
+    "_links"
+  ]
+}

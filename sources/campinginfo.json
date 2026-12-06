@@ -1,0 +1,36 @@
+{
+  "homepage": "https://www.camping.info",
+  "region": "Europe",
+  "license": "proprietary",
+  "attribution": "camping.info",
+  "publish": false,
+  "url": "https://campsites.camping.info/search/campsites/?limit=30&offset={page}&lang=en&api_version=6&client=web",
+  "paging": {
+    "step": 30
+  },
+  "records": "results",
+  "id": "{id}",
+  "name": "{name}",
+  "lat": "{geo_position.lat}",
+  "lon": "{geo_position.lon}",
+  "categories": [
+    "camping"
+  ],
+  "free": {
+    "from": "{price.minimum_price}",
+    "map": {
+      "0": true
+    },
+    "default": false
+  },
+  "link": "https://www.camping.info/en/campsite/{slug}",
+  "drop": [
+    "phone",
+    "email",
+    "fax",
+    "contact:*",
+    "*:phone",
+    "*:email",
+    "operator:*"
+  ]
+}

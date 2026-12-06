@@ -1,0 +1,31 @@
+{
+  "homepage": "https://campy.app",
+  "region": "Europe",
+  "license": "proprietary",
+  "attribution": "Campy",
+  "publish": false,
+  "url": "https://d.apkpure.com/b/XAPK/app.campy?version=latest",
+  "decode": [
+    "zip:app.campy.apk",
+    "zip:res/raw/data_markers_markers.db",
+    "sqlite:SELECT uid, type, lat, lng, rating, title FROM markers"
+  ],
+  "id": "{uid}",
+  "name": "{title}",
+  "lat": "{lat}",
+  "lon": "{lng}",
+  "categories": [
+    {
+      "from": "{type}",
+      "map": {
+        "camp": "camping",
+        "van": "camping",
+        "microcamping": "camping",
+        "nature": "camping",
+        "parking": "parking",
+        "service": "service",
+        "sight": "highlight"
+      }
+    }
+  ]
+}

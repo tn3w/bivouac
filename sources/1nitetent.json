@@ -1,0 +1,22 @@
+{
+  "homepage": "https://1nitetent.com",
+  "region": "Germany",
+  "license": "proprietary",
+  "attribution": "1NITE TENT",
+  "publish": false,
+  "url": "https://1nitetent.com/app/themes/1nitetent/assets/json/campgrounds.geojson",
+  "records": "features",
+  "id": "{properties.name}",
+  "name": "{properties.name}",
+  "geometry": "{geometry}",
+  "categories": [
+    "camping"
+  ],
+  "free": true,
+  "link": "https://1nitetent.com/",
+  "details": "{properties}",
+  "drop": [
+    "link",
+    "name"
+  ]
+}

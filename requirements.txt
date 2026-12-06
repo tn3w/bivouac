@@ -1,0 +1,4 @@
+matplotlib
+osmium
+pytest
+requests

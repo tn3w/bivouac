@@ -1,0 +1,78 @@
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      bbox:
+        description: south,west,north,east (empty for the whole world)
+        default: ""
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: write
+
+env:
+  BBOX: ${{ inputs.bbox || '-90,-180,90,180' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+  fetch:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python fetch.py --published --bbox="$BBOX" --shard ${{ matrix.shard }}/6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-${{ matrix.shard }}
+          path: build/raw
+          retention-days: 1
+
+  release:
+    needs: fetch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: raw-*
+          path: build/raw
+          merge-multiple: true
+      - run: python unify.py --published
+      - run: python report.py --published
+      - name: Publish the release and delete older ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(date -u +%Y.%m.%d)-$GITHUB_RUN_NUMBER"
+          gh release create "$tag" build/release/* --title "bivouac $tag" \
+            --notes-file build/release/report.md
+          gh release list --limit 1000 --json tagName \
+            --jq ".[].tagName | select(. != \"$tag\")" |
+            xargs -r -n 1 gh release delete --yes --cleanup-tag

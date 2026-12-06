@@ -1,0 +1,50 @@
+{
+  "homepage": "https://www.refuges.info",
+  "region": "Alps, Pyrenees, world",
+  "license": "CC-BY-SA-2.0",
+  "attribution": "© refuges.info contributors",
+  "publish": true,
+  "coverage": [
+    -180,
+    -85,
+    180,
+    85
+  ],
+  "url": "https://www.refuges.info/api/bbox?bbox={west},{south},{east},{north}&type_points=all&format=geojson&detail=complet&nb_points=all",
+  "records": "features",
+  "id": "{properties.id}",
+  "name": "{properties.nom}",
+  "geometry": "{geometry}",
+  "categories": [
+    {
+      "from": "{properties.type.valeur}",
+      "map": {
+        "cabane non gardée": "hut",
+        "refuge gardé": "hut",
+        "gîte d'étape": "hut",
+        "point d'eau": "water",
+        "abri naturel": "shelter",
+        "bâtiment à investiguer": "shelter",
+        "passage délicat": "hazard"
+      }
+    }
+  ],
+  "free": {
+    "from": "{properties.type.valeur}",
+    "map": {
+      "cabane non gardée": true,
+      "refuge gardé": false,
+      "gîte d'étape": false,
+      "point d'eau": true,
+      "abri naturel": true
+    }
+  },
+  "link": "{properties.lien}",
+  "details": "{properties}",
+  "drop": [
+    "proprio",
+    "createur",
+    "auteur*",
+    "site_officiel"
+  ]
+}

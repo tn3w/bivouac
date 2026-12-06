@@ -1,0 +1,12 @@
+.env
+data/
+build/
+prototype/
+cloudflare-skip/
+.claude/
+/bivouac
+*.log
+*.pbf
+.venv/
+__pycache__/
+.pytest_cache/

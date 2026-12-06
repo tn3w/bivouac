@@ -1,0 +1,47 @@
+{
+  "homepage": "https://toiletmap.gov.au",
+  "region": "Australia",
+  "license": "CC-BY-3.0-AU",
+  "attribution": "National Public Toilet Map, Australian Government Department of Health",
+  "publish": true,
+  "parent": {
+    "url": "https://data.gov.au/data/api/3/action/package_show?id=national-public-toilet-map",
+    "records": "result.resources",
+    "require": {
+      "{format}": [
+        "CSV"
+      ]
+    }
+  },
+  "url": "{parent.url}",
+  "decode": [
+    "csv"
+  ],
+  "id": "{FacilityID}",
+  "name": "{Name}",
+  "lat": "{Latitude}",
+  "lon": "{Longitude}",
+  "categories": [
+    "toilet",
+    {
+      "from": "{DrinkingWater}",
+      "map": {
+        "True": "water"
+      }
+    },
+    {
+      "from": "{Shower}",
+      "map": {
+        "True": "shower"
+      }
+    }
+  ],
+  "free": {
+    "from": "{PaymentRequired}",
+    "map": {
+      "False": true,
+      "True": false
+    }
+  },
+  "link": "{URL}"
+}

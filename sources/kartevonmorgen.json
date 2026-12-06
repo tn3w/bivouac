@@ -1,0 +1,50 @@
+{
+  "homepage": "https://kartevonmorgen.org",
+  "region": "Germany, Austria, Switzerland",
+  "license": "ODbL-1.0",
+  "attribution": "© Karte von morgen / OpenFairDB contributors",
+  "publish": true,
+  "parent": {
+    "values": [
+      {
+        "tag": "refill",
+        "category": "water"
+      },
+      {
+        "tag": "trinkwasser",
+        "category": "water"
+      },
+      {
+        "tag": "fairteiler",
+        "category": "food"
+      },
+      {
+        "tag": "foodsharing",
+        "category": "food"
+      },
+      {
+        "tag": "umsonstladen",
+        "category": "freeshop"
+      },
+      {
+        "tag": "repaircafe",
+        "category": "repair"
+      }
+    ]
+  },
+  "url": "https://api.ofdb.io/v0/search?bbox={south},{west},{north},{east}&tags={parent.tag}&limit=2000",
+  "records": "visible",
+  "split": {
+    "count": 2000,
+    "span": 0.05
+  },
+  "id": "{id}",
+  "name": "{title}",
+  "lat": "{lat}",
+  "lon": "{lng}",
+  "categories": [
+    "{parent.category}"
+  ],
+  "free": true,
+  "link": "https://kartevonmorgen.org/#/?entry={id}"
+}

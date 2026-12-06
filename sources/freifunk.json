@@ -1,0 +1,21 @@
+{
+  "homepage": "https://www.freifunk-karte.de",
+  "region": "Germany",
+  "license": "unspecified open data",
+  "attribution": "Freifunk communities, freifunk-karte.de",
+  "publish": true,
+  "url": "https://www.freifunk-karte.de/data.php",
+  "records": "allTheRouters",
+  "id": "{id}",
+  "lat": "{lat}",
+  "lon": "{long}",
+  "categories": [
+    "wifi"
+  ],
+  "free": true,
+  "link": "https://www.freifunk-karte.de/",
+  "drop": [
+    "name",
+    "clients"
+  ]
+}

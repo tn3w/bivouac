@@ -1,0 +1,34 @@
+{
+  "homepage": "https://freecampsites.net",
+  "region": "North America",
+  "license": "proprietary",
+  "attribution": "freecampsites.net",
+  "publish": false,
+  "url": "https://freecampsites.net/wp-content/themes/freecampsites/androidApp.php?location=({lat|.6f},%20{lon|.6f})&coordinates=({lat|.6f},%20{lon|.6f})&advancedSearch=%7B%7D",
+  "headers": {
+    "Referer": "https://freecampsites.net/"
+  },
+  "grid": {
+    "step": 5
+  },
+  "records": "resultList",
+  "split": {
+    "count": 20,
+    "reach": "distance",
+    "reach_meters": 1609,
+    "span": 0.005
+  },
+  "id": "{id}",
+  "name": "{name}",
+  "lat": "{latitude}",
+  "lon": "{longitude}",
+  "categories": [
+    "camping"
+  ],
+  "free": true,
+  "link": "{url}",
+  "drop": [
+    "rating",
+    "table_row"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "homepage": "https://www.watrify.de",
+  "region": "Europe",
+  "license": "ODbL-1.0, CC-BY-4.0, CC0-1.0 or DL-DE-BY-2.0, named per record",
+  "attribution": "Watrify, © OpenStreetMap contributors and the open data portals named per record",
+  "publish": true,
+  "tables": {
+    "licenses": {
+      "parent": {
+        "url": "https://tiles.watrify.de/catalog/v1/catalog.json",
+        "records": "regions"
+      },
+      "url": "{parent.details.url}",
+      "key": "{key}",
+      "value": {
+        "from": "{source}",
+        "split": "\\s*[()–]\\s*",
+        "map": {
+          "OpenStreetMap": "ODbL-1.0",
+          "CC BY 4.0": "CC-BY-4.0",
+          "CC0 1.0": "CC0-1.0",
+          "DL-DE BY 2.0": "DL-DE-BY-2.0"
+        }
+      }
+    }
+  },
+  "parent": {
+    "url": "https://tiles.watrify.de/catalog/v1/catalog.json",
+    "records": "regions"
+  },
+  "coverage": "{parent.bbox}",
+  "grid": {
+    "step": 0.5,
+    "align": true
+  },
+  "id": "{id}",
+  "name": "{name}",
+  "lat": "{lat}",
+  "lon": "{lon}",
+  "link": "https://www.watrify.de/?post_type=watrify_poi&p={id}",
+  "layers": [
+    {
+      "url": "https://www.watrify.de/wp-content/cache/watrify-bbox/bbox_{south}_{north}_{west}_{east}.json",
+      "categories": [
+        "water"
+      ],
+      "free": true,
+      "license": {
+        "from": "{id}",
+        "map": "licenses"
+      },
+      "link": "https://www.watrify.de/?post_type=wasserquelle&p={id}"
+    },
+    {
+      "parent": {
+        "url": "https://tiles.watrify.de/catalog/v1/catalog.json",
+        "records": "regions",
+        "parent": {
+          "values": [
+            {
+              "kind": "schutzhuette",
+              "category": "shelter"
+            },
+            {
+              "kind": "ebike_ladestation",
+              "category": "power"
+            },
+            {
+              "kind": "reparaturstation",
+              "category": "repair"
+            },
+            {
+              "kind": "schlauchautomat",
+              "category": "repair"
+            }
+          ]
+        }
+      },
+      "url": "https://www.watrify.de/wp-content/uploads/watrify-poi/{parent.parent.kind}/bbox_{south}_{north}_{west}_{east}.json",
+      "categories": [
+        "{parent.parent.category}"
+      ],
+      "license": {
+        "from": "{datenquelle_typ}",
+        "map": {
+          "osm": "ODbL-1.0"
+        }
+      }
+    }
+  ],
+  "drop": [
+    "photo_url",
+    "photo_status"
+  ]
+}

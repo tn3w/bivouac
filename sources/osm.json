@@ -1,0 +1,249 @@
+{
+  "homepage": "https://www.openstreetmap.org",
+  "region": "world",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "publish": true,
+  "parent": {
+    "url": "https://download.geofabrik.de/index-v1.json",
+    "records": "features",
+    "require": {
+      "{properties.id}": [
+        "afghanistan",
+        "africa",
+        "albania",
+        "andorra",
+        "antarctica",
+        "armenia",
+        "australia-oceania",
+        "austria",
+        "azerbaijan",
+        "azores",
+        "baden-wuerttemberg",
+        "bangladesh",
+        "bayern",
+        "belarus",
+        "belgium",
+        "bhutan",
+        "bosnia-herzegovina",
+        "brandenburg",
+        "bremen",
+        "bulgaria",
+        "cambodia",
+        "canada",
+        "central-america",
+        "china",
+        "croatia",
+        "cyprus",
+        "czech-republic",
+        "denmark",
+        "east-timor",
+        "estonia",
+        "faroe-islands",
+        "finland",
+        "france",
+        "gcc-states",
+        "georgia",
+        "great-britain",
+        "greece",
+        "greenland",
+        "guernsey-jersey",
+        "hamburg",
+        "hessen",
+        "hungary",
+        "iceland",
+        "india",
+        "indonesia",
+        "iran",
+        "iraq",
+        "ireland-and-northern-ireland",
+        "isle-of-man",
+        "israel-and-palestine",
+        "italy",
+        "japan",
+        "jordan",
+        "kazakhstan",
+        "kosovo",
+        "kyrgyzstan",
+        "laos",
+        "latvia",
+        "lebanon",
+        "liechtenstein",
+        "lithuania",
+        "luxembourg",
+        "macedonia",
+        "malaysia-singapore-brunei",
+        "maldives",
+        "malta",
+        "mecklenburg-vorpommern",
+        "mexico",
+        "moldova",
+        "monaco",
+        "mongolia",
+        "montenegro",
+        "myanmar",
+        "nepal",
+        "netherlands",
+        "niedersachsen",
+        "nordrhein-westfalen",
+        "north-korea",
+        "norway",
+        "pakistan",
+        "philippines",
+        "poland",
+        "portugal",
+        "rheinland-pfalz",
+        "romania",
+        "russia",
+        "saarland",
+        "sachsen",
+        "sachsen-anhalt",
+        "schleswig-holstein",
+        "serbia",
+        "slovakia",
+        "slovenia",
+        "south-america",
+        "south-korea",
+        "spain",
+        "sri-lanka",
+        "sweden",
+        "switzerland",
+        "syria",
+        "taiwan",
+        "tajikistan",
+        "thailand",
+        "thueringen",
+        "turkey",
+        "turkmenistan",
+        "ukraine",
+        "us-midwest",
+        "us-northeast",
+        "us-pacific",
+        "us-south",
+        "us-west",
+        "uzbekistan",
+        "vietnam",
+        "yemen"
+      ]
+    }
+  },
+  "coverage": "{parent.geometry}",
+  "url": "{parent.properties.urls.pbf}",
+  "stream": true,
+  "decode": [
+    "osm"
+  ],
+  "id": "{type}/{id}",
+  "name": "{tags.name}",
+  "lat": "{lat}",
+  "lon": "{lon}",
+  "categories": [
+    {
+      "from": "{tags.tourism}",
+      "map": {
+        "camp_site": "camping",
+        "caravan_site": "camping",
+        "camp_pitch": "camping",
+        "wilderness_hut": "hut",
+        "alpine_hut": "hut",
+        "picnic_site": "picnic"
+      }
+    },
+    {
+      "from": "{tags.amenity}",
+      "map": {
+        "hunting_stand": "hut",
+        "shelter": "shelter",
+        "drinking_water": "water",
+        "water_point": "water",
+        "toilets": "toilet",
+        "shower": "shower",
+        "food_sharing": "food",
+        "give_box": "food",
+        "fridge": "food",
+        "bbq": "fire",
+        "device_charging_station": "power",
+        "emergency_phone": "emergency",
+        "washing_machine": "laundry",
+        "bicycle_repair_station": "repair"
+      }
+    },
+    {
+      "from": "{tags.man_made}",
+      "map": {
+        "water_tap": "water",
+        "water_well": "water"
+      }
+    },
+    {
+      "from": "{tags.natural}",
+      "map": {
+        "spring": "water"
+      }
+    },
+    {
+      "from": "{tags.drinking_water}",
+      "map": {
+        "yes": "water"
+      }
+    },
+    {
+      "from": "{tags.social_facility}",
+      "map": {
+        "soup_kitchen": "food",
+        "food_bank": "food"
+      }
+    },
+    {
+      "from": "{tags.leisure}",
+      "map": {
+        "firepit": "fire",
+        "picnic_table": "picnic"
+      }
+    },
+    {
+      "from": "{tags.power_supply}",
+      "map": {
+        "yes": "power"
+      }
+    },
+    {
+      "from": "{tags.internet_access:fee}",
+      "map": {
+        "no": "wifi"
+      }
+    },
+    {
+      "from": "{tags.emergency}",
+      "map": {
+        "phone": "emergency",
+        "access_point": "emergency",
+        "defibrillator": "emergency"
+      }
+    },
+    {
+      "from": "{tags.shop}",
+      "map": {
+        "laundry": "laundry"
+      }
+    }
+  ],
+  "free": {
+    "from": "{tags.fee}",
+    "map": {
+      "no": true,
+      "yes": false
+    }
+  },
+  "link": "https://www.openstreetmap.org/{type}/{id}",
+  "details": "{tags}",
+  "drop": [
+    "phone",
+    "email",
+    "fax",
+    "contact:*",
+    "*:phone",
+    "*:email",
+    "operator:*"
+  ]
+}

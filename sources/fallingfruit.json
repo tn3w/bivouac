@@ -1,0 +1,79 @@
+{
+  "homepage": "https://fallingfruit.org",
+  "region": "world",
+  "license": "CC-BY-NC-SA-4.0",
+  "attribution": "Falling Fruit and its data sources",
+  "publish": true,
+  "tables": {
+    "type_names": {
+      "url": "https://fallingfruit.org/types.csv.bz2",
+      "decode": [
+        "bz2",
+        "csv"
+      ],
+      "key": "{id}",
+      "value": {
+        "from": [
+          "{en_name}",
+          "{scientific_name}"
+        ],
+        "first": true
+      }
+    },
+    "type_categories": {
+      "url": "https://fallingfruit.org/types.csv.bz2",
+      "decode": [
+        "bz2",
+        "csv"
+      ],
+      "key": "{id}",
+      "value": {
+        "from": "{category_mask}",
+        "split": ",\\s*",
+        "map": {
+          "freegan": "food"
+        },
+        "default": "fruit"
+      }
+    }
+  },
+  "url": "https://fallingfruit.org/locations.csv.bz2",
+  "decode": [
+    "bz2",
+    "csv"
+  ],
+  "require": {
+    "{hidden}": [
+      "false"
+    ]
+  },
+  "id": "{id}",
+  "lat": "{lat}",
+  "lon": "{lng}",
+  "name": {
+    "from": "{type_ids}",
+    "split": "\\D+",
+    "map": "type_names",
+    "join": ", "
+  },
+  "categories": [
+    {
+      "from": "{type_ids}",
+      "split": "\\D+",
+      "map": "type_categories"
+    }
+  ],
+  "free": {
+    "from": "{access}",
+    "default": true,
+    "map": {
+      "Private": null
+    }
+  },
+  "link": "https://fallingfruit.org/locations/{id}",
+  "drop": [
+    "author",
+    "user*",
+    "import_id"
+  ]
+}

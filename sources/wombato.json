@@ -1,0 +1,46 @@
+{
+  "homepage": "https://wombato.com",
+  "region": "Poland",
+  "license": "proprietary",
+  "attribution": "Wombato",
+  "publish": false,
+  "url": "https://api.wombato.com/api/v1/places?limit=100&cursor={cursor}",
+  "paging": {
+    "cursor": "meta.nextCursor"
+  },
+  "records": "data",
+  "id": "{id}",
+  "name": "{name}",
+  "lat": "{location.lat}",
+  "lon": "{location.lng}",
+  "categories": [
+    {
+      "from": [
+        "{categoryKey}",
+        "{amenityKeys}"
+      ],
+      "map": {
+        "wild": "camping",
+        "vanlife": "camping",
+        "camping": "camping",
+        "shelter": "shelter",
+        "viewpoint": "highlight",
+        "forest_parking": "parking",
+        "drinking_water": "water",
+        "water_refill": "water",
+        "toilet": "toilet",
+        "shower": "shower",
+        "electricity": "power",
+        "firepit": "fire",
+        "shelter_roof": "shelter",
+        "table_benches": "picnic"
+      }
+    }
+  ],
+  "link": "https://wombato.com/p/{slug}",
+  "drop": [
+    "authorId",
+    "pioneer",
+    "author"
+  ]
+}

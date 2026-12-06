@@ -1,0 +1,47 @@
+{
+  "homepage": "https://www.geofa.dk",
+  "region": "Denmark",
+  "license": "CC-BY-4.0",
+  "attribution": "GeoFA, GeoDanmark and Danish municipalities",
+  "publish": true,
+  "url": "https://geofa.geodanmark.dk/api/v2/sql/fkg?format=geojson&srs=4326&q=SELECT%20objekt_id,facil_ty_k,facil_ty,navn,beskrivels,lang_beskr,link,betaling,vandhane,book,antal_pl,saeson,doegnaab,handicap,ansvar_org,geometri%20FROM%20fkg.t_5800_fac_pkt%20WHERE%20statuskode=3%20AND%20facil_ty_k%20IN%20(1012,1022,1132,1201,1222,2151,3012,3022,3031,3041,3071,3081,3091)",
+  "records": "features",
+  "id": "{properties.objekt_id}",
+  "name": "{properties.navn}",
+  "geometry": "{geometry}",
+  "categories": [
+    {
+      "from": "{properties.facil_ty_k}",
+      "map": {
+        "3012": "shelter",
+        "3091": "shelter",
+        "1132": "shelter",
+        "3031": "camping",
+        "3071": "camping",
+        "3041": "camping",
+        "3022": "camping",
+        "3081": "camping",
+        "1012": "toilet",
+        "1222": "water",
+        "1022": "fire",
+        "1201": "picnic",
+        "2151": "fruit"
+      }
+    },
+    {
+      "from": "{properties.vandhane}",
+      "map": {
+        "Ja": "water"
+      }
+    }
+  ],
+  "free": {
+    "from": "{properties.betaling}",
+    "map": {
+      "Nej": true,
+      "Ja": false
+    }
+  },
+  "link": "{properties.link}",
+  "details": "{properties}"
+}

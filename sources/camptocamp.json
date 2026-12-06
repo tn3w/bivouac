@@ -1,0 +1,41 @@
+{
+  "homepage": "https://www.camptocamp.org",
+  "region": "Alps, world",
+  "license": "CC-BY-SA-3.0",
+  "attribution": "© camptocamp.org contributors",
+  "publish": true,
+  "url": "https://api.camptocamp.org/waypoints?wtyp=base_camp,bivouac,camp_site,gite,hut,shelter,waterpoint&limit=100&offset={page}",
+  "paging": {
+    "step": 100
+  },
+  "records": "documents",
+  "id": "{document_id}",
+  "name": "{locales.0.title}",
+  "geometry": "{geometry.geom}",
+  "projection": "mercator",
+  "categories": [
+    {
+      "from": "{waypoint_type}",
+      "map": {
+        "hut": "hut",
+        "gite": "hut",
+        "bivouac": "shelter",
+        "shelter": "shelter",
+        "camp_site": "camping",
+        "base_camp": "camping",
+        "waterpoint": "water"
+      }
+    }
+  ],
+  "link": "https://www.camptocamp.org/waypoints/{document_id}",
+  "require": {
+    "{license.id}": [
+      "CC-BY-SA-3.0"
+    ]
+  },
+  "drop": [
+    "areas",
+    "author",
+    "phone*"
+  ]
+}

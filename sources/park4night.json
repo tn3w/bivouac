@@ -1,0 +1,80 @@
+{
+  "homepage": "https://park4night.com",
+  "region": "world",
+  "license": "proprietary",
+  "attribution": "park4night",
+  "publish": false,
+  "url": "https://park4night.com/api/places/around?lat={lat}&lng={lon}&radius=200&filter=%7B%7D&lang=en",
+  "decode": [
+    "base64",
+    "json"
+  ],
+  "grid": {
+    "step": 5
+  },
+  "split": {
+    "count": 200,
+    "reach": "distance",
+    "reach_meters": 1000,
+    "span": 0.005
+  },
+  "id": "{id}",
+  "name": "{title_short}",
+  "lat": "{lat}",
+  "lon": "{lng}",
+  "categories": [
+    {
+      "from": "{type.code}",
+      "default": "other",
+      "map": {
+        "PN": "camping",
+        "ACC_G": "camping",
+        "ACC_P": "camping",
+        "ACC_PR": "camping",
+        "C": "camping",
+        "F": "camping",
+        "EP": "camping",
+        "OR": "camping",
+        "P": "parking",
+        "PSS": "parking",
+        "PJ": "parking",
+        "AR": "rest",
+        "APN": "picnic",
+        "ASS": "service",
+        "DS": "service"
+      }
+    },
+    {
+      "from": "{services}",
+      "map": {
+        "point_eau": "water",
+        "wc_public": "toilet",
+        "douche": "shower",
+        "electricite": "power",
+        "wifi": "wifi",
+        "laverie": "laundry"
+      }
+    }
+  ],
+  "free": {
+    "from": "{type.code}",
+    "map": {
+      "PN": true,
+      "ACC_G": true,
+      "AR": true,
+      "APN": true,
+      "OR": true,
+      "P": true,
+      "ACC_P": false,
+      "ACC_PR": false,
+      "C": false,
+      "EP": false
+    }
+  },
+  "link": "https://park4night.com/en/place/{id}",
+  "drop": [
+    "user*",
+    "author*",
+    "creator*"
+  ]
+}
