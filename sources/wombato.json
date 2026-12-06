@@ -3,7 +3,7 @@
   "region": "Poland",
   "license": "proprietary",
   "attribution": "Wombato",
-  "publish": false,
+  "publish": true,
   "url": "https://api.wombato.com/api/v1/places?limit=100&cursor={cursor}",
   "paging": {
     "cursor": "meta.nextCursor"

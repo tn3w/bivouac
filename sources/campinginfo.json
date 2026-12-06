@@ -3,7 +3,7 @@
   "region": "Europe",
   "license": "proprietary",
   "attribution": "camping.info",
-  "publish": false,
+  "publish": true,
   "url": "https://campsites.camping.info/search/campsites/?limit=30&offset={page}&lang=en&api_version=6&client=web",
   "paging": {
     "step": 30

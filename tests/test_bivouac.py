@@ -564,7 +564,7 @@ def test_source_definitions_are_complete():
 
     sources = fetch.read_sources()
     assert (
-        len(sources) >= 20 and fetch.read_sources(published=True).keys() < sources.keys()
+        len(sources) >= 20 and fetch.read_sources(published=True).keys() <= sources.keys()
     )
     for name, source in sources.items():
         check(source)

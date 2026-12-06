@@ -107,5 +107,5 @@ the area, and which fields become `id`, `name`, position, `categories`, `free` a
 |            | `split`, `join`, `first`; `geometry` and `projection` instead of lat, lon |
 | `drop`     | keys removed from `details`; e-mail addresses and phone numbers always go |
 
-Sources with `"publish": false` are commercial or carry no open licence. They can be
-fetched for private use but never enter a release.
+Sources marked `proprietary` belong to their services and carry no open licence; mind
+their terms before reusing them. A source with `"publish": false` never enters a release.

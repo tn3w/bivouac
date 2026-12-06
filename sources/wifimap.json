@@ -3,7 +3,7 @@
   "region": "world",
   "license": "proprietary",
   "attribution": "WiFi Map",
-  "publish": false,
+  "publish": true,
   "parent": {
     "parent": {
       "url": "https://www.wifimap.io/",

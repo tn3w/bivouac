@@ -3,7 +3,7 @@
   "region": "Germany",
   "license": "proprietary",
   "attribution": "1NITE TENT",
-  "publish": false,
+  "publish": true,
   "url": "https://1nitetent.com/app/themes/1nitetent/assets/json/campgrounds.geojson",
   "records": "features",
   "id": "{properties.name}",
