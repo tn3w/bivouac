@@ -405,6 +405,9 @@ def sweep(layer, context, limit, cell):
 
 
 def survey(layer, context, limit, errors, cell):
+    if time.time() > layer.get("deadline", math.inf):
+        errors.append(f"time limit reached before {cell}")
+        return
     try:
         yield from sweep(layer, context, limit, cell)
     except Exception as error:
@@ -430,13 +433,17 @@ def allowed(layer, record):
     return all(fill(field, record) in values for field, values in required)
 
 
+def stable_hash(value):
+    return zlib.crc32(json.dumps(value, sort_keys=True).encode())
+
+
 def crawl(layer, box, limit, errors, shard=(0, 1)):
     contexts = [{}]
     if "parent" in layer:
         parents = crawl(layer["parent"], box, limit, errors)
         contexts = [{**record, "parent": inherited} for record, inherited in parents]
         contexts = contexts[shard[0] :: shard[1]]
-    elif zlib.crc32(json.dumps(layer, sort_keys=True).encode()) % shard[1] != shard[0]:
+    elif stable_hash({**layer, "deadline": None}) % shard[1] != shard[0]:
         return
 
     for context in contexts:
@@ -517,6 +524,7 @@ def build_table(table, limit, errors):
 
 def export(name, source, box, limit, shard, folder):
     started, count, errors = time.time(), 0, []
+    deadline = started + source.get("minutes", math.inf) * 60
     with gzip.open(
         folder / f"{name}.{shard[0]}.jsonl.gz", "wt", encoding="utf-8"
     ) as output:
@@ -526,7 +534,7 @@ def export(name, source, box, limit, shard, folder):
                 for key, table in source.get("tables", {}).items()
             }
             for layer in source.get("layers", [{}]):
-                layer = {**source, **layer}
+                layer = {**source, **layer, "deadline": deadline}
                 for record, context in crawl(layer, box, limit, errors, shard):
                     found = place(layer, record, context, tables, box)
                     if found:

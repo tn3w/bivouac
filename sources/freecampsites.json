@@ -4,6 +4,7 @@
   "license": "proprietary",
   "attribution": "freecampsites.net",
   "publish": true,
+  "minutes": 45,
   "url": "https://freecampsites.net/wp-content/themes/freecampsites/androidApp.php?location=({lat|.6f},%20{lon|.6f})&coordinates=({lat|.6f},%20{lon|.6f})&advancedSearch=%7B%7D",
   "headers": {
     "Referer": "https://freecampsites.net/"

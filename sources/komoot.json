@@ -4,6 +4,7 @@
   "license": "proprietary",
   "attribution": "komoot",
   "publish": true,
+  "minutes": 90,
   "url": "https://www.komoot.com/api/v007/highlights/?center={lat},{lon}&max_distance={radius}&limit=100&page={page}",
   "grid": {
     "step": 2

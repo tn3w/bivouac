@@ -4,6 +4,7 @@
   "license": "proprietary",
   "attribution": "WiFi Map",
   "publish": true,
+  "minutes": 45,
   "parent": {
     "parent": {
       "url": "https://www.wifimap.io/",

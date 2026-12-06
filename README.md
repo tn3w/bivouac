@@ -102,6 +102,7 @@ the area, and which fields become `id`, `name`, position, `categories`, `free` a
 | `parent`   | a request or inline `values` whose records each start one child request |
 | `coverage` | box or geometry outside of which nothing is asked |
 | `tables`   | lookups built from other requests, usable as `map` |
+| `minutes`  | time limit of a slow crawl; cells left over are listed as errors        |
 | `require`  | values a field must have |
 | fields     | `"{path.to.0.field}"`, a constant, or `from` with `map`, `default`, |
 |            | `split`, `join`, `first`; `geometry` and `projection` instead of lat, lon |

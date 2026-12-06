@@ -4,6 +4,7 @@
   "license": "proprietary",
   "attribution": "park4night",
   "publish": true,
+  "minutes": 90,
   "url": "https://park4night.com/api/places/around?lat={lat}&lng={lon}&radius=200&filter=%7B%7D&lang=en",
   "decode": [
     "base64",

@@ -365,6 +365,16 @@ def test_shards_partition_the_work(monkeypatch):
     assert all(shards)
 
 
+def test_cells_after_the_time_limit_are_skipped_and_reported(monkeypatch):
+    serve(monkeypatch, lambda url, scope: [{"id": url}])
+    layer = {"url": "{south}/{west}", "grid": {"step": 1}, "deadline": time.time() - 1}
+
+    records, errors = crawl(layer, (0, 0, 2, 2))
+
+    assert not records and len(errors) == 4 and "time limit" in errors[0]
+    assert len(crawl({**layer, "deadline": time.time() + 60}, (0, 0, 2, 2))[0]) == 4
+
+
 def test_a_failing_cell_is_reported_and_the_rest_continues(monkeypatch):
     def answer(url, scope):
         if scope["south"] == 0 and scope["west"] == 0:
@@ -515,6 +525,7 @@ def test_export_survives_a_broken_source(tmp_path, monkeypatch):
 def test_source_definitions_are_complete():
     known = {
         "homepage",
+        "minutes",
         "region",
         "license",
         "attribution",
