@@ -72,8 +72,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$(date -u +%Y.%m.%d)-$GITHUB_RUN_NUMBER"
-          gh release create "$tag" build/release/* --title "bivouac $tag" \
+          upload() {
+            for attempt in 1 2 3 4 5; do
+              gh release upload "$tag" "$1" --clobber && return
+              sleep 120
+            done
+            return 1
+          }
+
+          gh release create "$tag" --draft --title "bivouac $tag" \
             --notes-file build/release/report.md
+          for asset in build/release/*; do upload "$asset"; done
+          gh release edit "$tag" --draft=false
+
           gh release list --limit 1000 --json tagName \
             --jq ".[].tagName | select(. != \"$tag\")" |
             xargs -r -n 1 gh release delete --yes --cleanup-tag
