@@ -54,6 +54,7 @@ def test_fill_keeps_raw_values_formats_text_and_ignores_other_braces():
         == "p=3&lat=52&w=13.5&x="
     )
     assert fetch.fill("({lat|.6f})", scope) == "(52.000000)"
+    assert fetch.fill("({missing|.6f})", scope) == "()"
     assert fetch.fill("{tags.a:b}", scope) == "yes"
     assert fetch.fill("query { loos(filters: { active: true }) }", scope).count("{") == 2
     assert fetch.fill("constant", scope) == "constant"
@@ -784,8 +785,10 @@ def test_countries_come_from_border_rings_with_enclaves_and_coast_tolerance():
 
 def read_gpx(archive, name, folder):
     zipfile.ZipFile(archive).extract(name, folder)
-    meta, _, _, fields = pyogrio.raw.read(folder / name, layer="waypoints")
     wanted = ("name", "desc", "link1_href", "sym", "type")
+    meta, _, _, fields = pyogrio.raw.read(
+        folder / name, layer="waypoints", columns=wanted
+    )
     columns = [fields[list(meta["fields"]).index(field)] for field in wanted]
     return [dict(zip(wanted, row)) for row in zip(*columns)]
 

@@ -76,7 +76,7 @@ def dig(value, path):
 def lookup(scope, expression):
     path, _, layout = expression.partition("|")
     value = dig(scope, path)
-    return format(value, layout) if layout else value
+    return format(value, layout) if layout and value is not None else value
 
 
 def fill(template, scope):
