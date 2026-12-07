@@ -4,6 +4,7 @@
   "license": "ODbL-1.0",
   "attribution": "© OpenStreetMap contributors",
   "publish": true,
+  "minutes": 120,
   "parent": {
     "url": "https://download.geofabrik.de/index-v1.json",
     "records": "features",
