@@ -225,7 +225,7 @@ def download(layer, scope, folder):
     stream = layer.get("stream", False)
 
     pause = 0
-    for attempt in range(4):
+    for attempt in range(6):
         time.sleep(max(pause, attempt**2 * 2))
         try:
             response = session.request(
