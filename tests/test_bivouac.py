@@ -871,7 +871,7 @@ def test_end_to_end_berlin(tmp_path):
     assert "| category | places |" in (release / "report.md").read_text()
 
     published = set(fetch.read_sources(published=True))
-    assert set(summary["sources"]) <= published and summary["sources"]["osm"] > 5000
+    assert set(summary["sources"]) <= published and summary["places"] > 5000
     assert {"water", "toilet", "shelter", "picnic"} <= set(summary["categories"])
     assert summary["merged"] > 100
     for category, count in summary["categories"].items():
