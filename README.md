@@ -1,8 +1,10 @@
 # bivouac
 
-One open database of places that help when you have to sleep outside: free camping
-spots, huts, shelters, drinking water, toilets, showers, free food, fruit trees, WiFi,
-power, fire places and picnic sites. It is unified and deduplicated from OpenStreetMap
+One open database of places that help when you have to sleep outside: camping spots,
+overnight parking, shelters and huts, drinking water, toilets, showers, free food, fruit
+trees, WiFi, power and picnic sites with fire places. Every place has one or more of the
+categories `camping` `parking` `shelter` `water` `toilet` `shower` `food` `fruit` `wifi`
+`power` `picnic`. It is unified and deduplicated from OpenStreetMap
 and a dozen open data services, and rebuilt every week on GitHub Actions.
 
 ![All places][map]
@@ -103,6 +105,7 @@ the area, and which fields become `id`, `name`, position, `categories`, `free` a
 | `coverage` | box or geometry outside of which nothing is asked |
 | `tables`   | lookups built from other requests, usable as `map` |
 | `minutes`  | time limit of a slow crawl; cells left over are listed as errors        |
+| `world`    | keys that replace the others when the whole world is asked for          |
 | `require`  | values a field must have |
 | fields     | `"{path.to.0.field}"`, a constant, or `from` with `map`, `default`, |
 |            | `split`, `join`, `first`; `geometry` and `projection` instead of lat, lon |

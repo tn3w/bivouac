@@ -21,14 +21,6 @@
       {
         "tag": "foodsharing",
         "category": "food"
-      },
-      {
-        "tag": "umsonstladen",
-        "category": "freeshop"
-      },
-      {
-        "tag": "repaircafe",
-        "category": "repair"
       }
     ]
   },

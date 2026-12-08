@@ -24,14 +24,13 @@
         "vanlife": "camping",
         "camping": "camping",
         "shelter": "shelter",
-        "viewpoint": "highlight",
         "forest_parking": "parking",
         "drinking_water": "water",
         "water_refill": "water",
         "toilet": "toilet",
         "shower": "shower",
         "electricity": "power",
-        "firepit": "fire",
+        "firepit": "picnic",
         "shelter_roof": "shelter",
         "table_benches": "picnic"
       }

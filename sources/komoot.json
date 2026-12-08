@@ -5,9 +5,9 @@
   "attribution": "komoot",
   "publish": true,
   "minutes": 90,
-  "url": "https://www.komoot.com/api/v007/highlights/?center={lat},{lon}&max_distance={radius}&limit=100&page={page}",
+  "url": "https://www.komoot.com/api/v007/highlights/?center={lat},{lon}&max_distance={radius}&limit=100&page={page}&categories=camping",
   "grid": {
-    "step": 2
+    "step": 1.25
   },
   "paging": {
     "limit": 16
@@ -22,7 +22,7 @@
   "lat": "{mid_point.lat}",
   "lon": "{mid_point.lng}",
   "categories": [
-    "highlight"
+    "camping"
   ],
   "link": "https://www.komoot.com/highlight/{id}",
   "drop": [

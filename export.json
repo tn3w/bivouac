@@ -9,26 +9,16 @@
   },
   "symbols": {
     "camping": "Campground",
-    "hut": "Lodge",
     "shelter": "Building",
     "water": "Drinking Water",
     "toilet": "Restroom",
     "shower": "Shower",
     "food": "Restaurant",
     "fruit": "Park",
-    "freeshop": "Shopping Center",
     "wifi": "Information",
     "power": "Gas Station",
-    "fire": "Picnic Area",
     "picnic": "Picnic Area",
-    "emergency": "Medical Facility",
-    "laundry": "Convenience Store",
-    "repair": "Car Repair",
-    "hazard": "Danger Area",
     "parking": "Parking Area",
-    "rest": "Rest Area",
-    "service": "RV Park",
-    "highlight": "Scenic Area",
     "other": "Flag, Blue"
   }
 }

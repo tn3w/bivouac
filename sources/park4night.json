@@ -27,7 +27,6 @@
   "categories": [
     {
       "from": "{type.code}",
-      "default": "other",
       "map": {
         "PN": "camping",
         "ACC_G": "camping",
@@ -40,10 +39,10 @@
         "P": "parking",
         "PSS": "parking",
         "PJ": "parking",
-        "AR": "rest",
+        "AR": "parking",
         "APN": "picnic",
-        "ASS": "service",
-        "DS": "service"
+        "ASS": "parking",
+        "DS": "parking"
       }
     },
     {
@@ -53,8 +52,7 @@
         "wc_public": "toilet",
         "douche": "shower",
         "electricite": "power",
-        "wifi": "wifi",
-        "laverie": "laundry"
+        "wifi": "wifi"
       }
     }
   ],

@@ -17,8 +17,8 @@
     {
       "from": "{waypoint_type}",
       "map": {
-        "hut": "hut",
-        "gite": "hut",
+        "hut": "shelter",
+        "gite": "shelter",
         "bivouac": "shelter",
         "shelter": "shelter",
         "camp_site": "camping",

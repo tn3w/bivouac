@@ -523,6 +523,19 @@ def test_export_survives_a_broken_source(tmp_path, monkeypatch):
     assert status["places"] == 0 and "down" in status["errors"][0]
 
 
+def test_whole_world_export_applies_the_world_override(tmp_path, monkeypatch):
+    serve(monkeypatch, lambda url, scope: [{"id": url, "lat": 1, "lon": 1}])
+    source = {"url": "regional", "id": "{id}", "lat": "{lat}", "lon": "{lon}"}
+    source = {**source, "categories": ["water"], "license": "x", "world": {"url": "bulk"}}
+
+    fetch.export("near", source, (0, 0, 2, 2), 1, (0, 1), tmp_path)
+    fetch.export("far", source, fetch.WORLD, 1, (0, 1), tmp_path)
+
+    near = gzip.open(tmp_path / "near.0.jsonl.gz", "rt").read()
+    far = gzip.open(tmp_path / "far.0.jsonl.gz", "rt").read()
+    assert '"id": "regional"' in near and '"id": "bulk"' in far
+
+
 def test_source_definitions_are_complete():
     known = {
         "homepage",
@@ -535,6 +548,7 @@ def test_source_definitions_are_complete():
         "body",
         "headers",
         "stream",
+        "world",
         "decode",
         "records",
         "values",
@@ -571,6 +585,7 @@ def test_source_definitions_are_complete():
             *parents,
             *layer.get("layers", []),
             *layer.get("tables", {}).values(),
+            *([layer["world"]] if "world" in layer else []),
         ]:
             check(nested)
 

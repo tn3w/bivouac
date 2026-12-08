@@ -4,7 +4,6 @@
   "license": "ODbL-1.0",
   "attribution": "© OpenStreetMap contributors",
   "publish": true,
-  "minutes": 120,
   "parent": {
     "url": "https://download.geofabrik.de/index-v1.json",
     "records": "features",
@@ -134,6 +133,38 @@
   "decode": [
     "osm"
   ],
+  "world": {
+    "parent": {
+      "values": [
+        {
+          "name": "africa"
+        },
+        {
+          "name": "asia"
+        },
+        {
+          "name": "central-america"
+        },
+        {
+          "name": "europe"
+        },
+        {
+          "name": "north-america"
+        },
+        {
+          "name": "oceania"
+        },
+        {
+          "name": "russia"
+        },
+        {
+          "name": "south-america"
+        }
+      ]
+    },
+    "coverage": null,
+    "url": "https://download.openstreetmap.fr/extracts/{parent.name}-latest.osm.pbf"
+  },
   "id": "{type}/{id}",
   "name": "{tags.name}",
   "lat": "{lat}",
@@ -145,15 +176,15 @@
         "camp_site": "camping",
         "caravan_site": "camping",
         "camp_pitch": "camping",
-        "wilderness_hut": "hut",
-        "alpine_hut": "hut",
+        "wilderness_hut": "shelter",
+        "alpine_hut": "shelter",
         "picnic_site": "picnic"
       }
     },
     {
       "from": "{tags.amenity}",
       "map": {
-        "hunting_stand": "hut",
+        "hunting_stand": "shelter",
         "shelter": "shelter",
         "drinking_water": "water",
         "water_point": "water",
@@ -162,11 +193,8 @@
         "food_sharing": "food",
         "give_box": "food",
         "fridge": "food",
-        "bbq": "fire",
-        "device_charging_station": "power",
-        "emergency_phone": "emergency",
-        "washing_machine": "laundry",
-        "bicycle_repair_station": "repair"
+        "bbq": "picnic",
+        "device_charging_station": "power"
       }
     },
     {
@@ -198,7 +226,7 @@
     {
       "from": "{tags.leisure}",
       "map": {
-        "firepit": "fire",
+        "firepit": "picnic",
         "picnic_table": "picnic"
       }
     },
@@ -212,20 +240,6 @@
       "from": "{tags.internet_access:fee}",
       "map": {
         "no": "wifi"
-      }
-    },
-    {
-      "from": "{tags.emergency}",
-      "map": {
-        "phone": "emergency",
-        "access_point": "emergency",
-        "defibrillator": "emergency"
-      }
-    },
-    {
-      "from": "{tags.shop}",
-      "map": {
-        "laundry": "laundry"
       }
     }
   ],

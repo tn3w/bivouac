@@ -19,13 +19,12 @@
     {
       "from": "{properties.type.valeur}",
       "map": {
-        "cabane non gardée": "hut",
-        "refuge gardé": "hut",
-        "gîte d'étape": "hut",
+        "cabane non gardée": "shelter",
+        "refuge gardé": "shelter",
+        "gîte d'étape": "shelter",
         "point d'eau": "water",
         "abri naturel": "shelter",
-        "bâtiment à investiguer": "shelter",
-        "passage délicat": "hazard"
+        "bâtiment à investiguer": "shelter"
       }
     }
   ],

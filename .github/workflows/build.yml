@@ -28,7 +28,6 @@ jobs:
       - run: python -m pytest -q
 
   fetch:
-    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 345
     strategy:
@@ -42,6 +41,14 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Download to the disk with the most free space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          disks="$(df --output=avail,target / /mnt 2>/dev/null | tail -n +2)"
+          disk="$(sort -n <<< "$disks" | tail -1)"
+          sudo install -d -o "$USER" "${disk##* }/downloads"
+          echo "TMPDIR=${disk##* }/downloads" >> "$GITHUB_ENV"
+          df -h
       - run: python fetch.py --published --bbox="$BBOX" --shard ${{ matrix.shard }}/10
       - uses: actions/upload-artifact@v7
         with:
@@ -50,7 +57,7 @@ jobs:
           retention-days: 1
 
   release:
-    needs: fetch
+    needs: [test, fetch]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

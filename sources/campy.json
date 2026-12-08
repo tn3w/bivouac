@@ -23,8 +23,7 @@
         "microcamping": "camping",
         "nature": "camping",
         "parking": "parking",
-        "service": "service",
-        "sight": "highlight"
+        "service": "parking"
       }
     }
   ]

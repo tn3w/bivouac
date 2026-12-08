@@ -64,14 +64,6 @@
             {
               "kind": "ebike_ladestation",
               "category": "power"
-            },
-            {
-              "kind": "reparaturstation",
-              "category": "repair"
-            },
-            {
-              "kind": "schlauchautomat",
-              "category": "repair"
             }
           ]
         }

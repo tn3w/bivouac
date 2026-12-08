@@ -22,9 +22,9 @@
       "from": "{type.type-code}",
       "map": {
         "202": "camping",
-        "206": "fire",
+        "206": "picnic",
         "301": "shelter",
-        "302": "hut"
+        "302": "shelter"
       }
     }
   ],

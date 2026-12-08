@@ -524,6 +524,8 @@ def build_table(table, limit, errors):
 
 def export(name, source, box, limit, shard, folder):
     started, count, errors = time.time(), 0, []
+    if box == WORLD:
+        source = {**source, **source.get("world", {})}
     deadline = started + source.get("minutes", math.inf) * 60
     with gzip.open(
         folder / f"{name}.{shard[0]}.jsonl.gz", "wt", encoding="utf-8"
