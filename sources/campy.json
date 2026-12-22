@@ -3,7 +3,7 @@
   "region": "Europe",
   "license": "proprietary",
   "attribution": "Campy",
-  "publish": true,
+  "publish": false,
   "url": "https://d.apkpure.com/b/XAPK/app.campy?version=latest",
   "decode": [
     "zip:app.campy.apk",

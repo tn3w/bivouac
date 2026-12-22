@@ -25,6 +25,8 @@ from fetch import (
 MERGE_METERS = 30
 CELL_DEGREES = 0.0003
 OTHER = "other"
+NO_CODE = "-99"
+WATER_BY_CAUTION = ["undrinkable", "treat", "drinkable", None]
 NEARBY = [(0, 0), (0.1, 0), (-0.1, 0), (0, 0.1), (0, -0.1)]
 WGS84 = (
     'GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563]],'
@@ -67,7 +69,8 @@ INSERT INTO gpkg_extensions VALUES ('places', 'geom', 'gpkg_rtree_index',
     'http://www.geopackage.org/spec120/#extension_rtree', 'write-only');
 CREATE TABLE places (
     id INTEGER PRIMARY KEY AUTOINCREMENT, geom POINT, name TEXT, lat DOUBLE, lon DOUBLE,
-    country TEXT, categories TEXT, free BOOLEAN, sources TEXT, details TEXT
+    country TEXT, categories TEXT, free BOOLEAN, water TEXT, shelter TEXT,
+    sources TEXT, details TEXT
 );
 CREATE VIRTUAL TABLE rtree_places_geom USING rtree(id, minx, maxx, miny, maxy);
 CREATE TABLE sources (
@@ -127,12 +130,14 @@ def insert(database, record):
         lon,
         json.dumps(record["categories"]),
         record["free"],
+        record["water"],
+        record["shelter"],
         json.dumps([reference(record)], ensure_ascii=False),
         json.dumps({record["source"]: record["details"]}, ensure_ascii=False),
     )
     place = database.execute(
-        "INSERT INTO places (geom, name, lat, lon, categories, free, sources, details)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO places (geom, name, lat, lon, categories, free, water, shelter,"
+        " sources, details) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         row,
     ).lastrowid
     database.execute(
@@ -143,8 +148,9 @@ def insert(database, record):
 
 
 def merge(database, place, record):
-    name, categories, free, sources, details = database.execute(
-        "SELECT name, categories, free, sources, details FROM places WHERE id = ?",
+    name, categories, free, water, shelter, sources, details = database.execute(
+        "SELECT name, categories, free, water, shelter, sources, details"
+        " FROM places WHERE id = ?",
         (place,),
     ).fetchone()
     sources = json.loads(sources)
@@ -155,6 +161,8 @@ def merge(database, place, record):
         max(name or "", record["name"] or "", key=len) or None,
         json.dumps(sorted({*json.loads(categories), *record["categories"]})),
         record["free"] if free is None else free,
+        min(water, record["water"], key=WATER_BY_CAUTION.index),
+        shelter or record["shelter"],
         json.dumps(sources, ensure_ascii=False),
         json.dumps(
             {record["source"]: record["details"], **json.loads(details)},
@@ -163,8 +171,8 @@ def merge(database, place, record):
         place,
     )
     database.execute(
-        "UPDATE places SET name = ?, categories = ?, free = ?, sources = ?, details = ?"
-        " WHERE id = ?",
+        "UPDATE places SET name = ?, categories = ?, free = ?, water = ?, shelter = ?,"
+        " sources = ?, details = ? WHERE id = ?",
         row,
     )
 
@@ -224,7 +232,8 @@ def locate(spots, borders):
     for shift in NEARBY:
         pending = numpy.flatnonzero(owners < 0)
         owners[pending] = claim(spots[pending] + shift, borders)
-    codes = numpy.array([code for code, _ in borders] + [OTHER], dtype=object)
+    names = [OTHER if code == NO_CODE else code for code, _ in borders]
+    codes = numpy.array([*names, OTHER], dtype=object)
     return codes[owners]
 
 

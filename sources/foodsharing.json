@@ -3,7 +3,7 @@
   "region": "Germany, Austria, Switzerland",
   "license": "proprietary",
   "attribution": "foodsharing.de",
-  "publish": true,
+  "publish": false,
   "parent": {
     "values": [
       {

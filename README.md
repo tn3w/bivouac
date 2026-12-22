@@ -51,11 +51,16 @@ sqlite3 bivouac.gpkg "
 | `country`       | ISO code from Natural Earth borders, or `other`                |
 | `categories`    | JSON list such as `["toilet","water"]`                         |
 | `free`          | 1 free, 0 paid, NULL unknown                                   |
+| `water`         | `drinkable`, `treat` (filter or boil), `undrinkable`, NULL     |
+|                 | unknown: treat it. Filters do not remove chemicals             |
+| `shelter`       | `hut`, `staffed`, `lean-to`, `roof`, `natural`, `hide` (hunting |
+|                 | stand), `stop` (public transport) or NULL unknown              |
 | `sources`       | JSON list of `source`, `id`, `url` and `license` per reference |
 | `details`       | JSON object with the original record of every source           |
 
 The table `sources` holds licence and attribution of every source. Places of different
-sources that share a category and lie within 30 m are one place.
+sources that share a category and lie within 30 m are one place; if they disagree about
+water, the more cautious value wins.
 
 ## Build
 
@@ -109,7 +114,9 @@ the area, and which fields become `id`, `name`, position, `categories`, `free` a
 | `require`  | values a field must have |
 | fields     | `"{path.to.0.field}"`, a constant, or `from` with `map`, `default`, |
 |            | `split`, `join`, `first`; `geometry` and `projection` instead of lat, lon |
+| `water`    | rule for `drinkable`, `treat` or `undrinkable`, for water places only |
+| `shelter`  | rule for the kind of shelter, for shelter places only |
 | `drop`     | keys removed from `details`; e-mail addresses and phone numbers always go |
 
-Sources marked `proprietary` belong to their services and carry no open licence; mind
-their terms before reusing them. A source with `"publish": false` never enters a release.
+Releases hold only sources that may be reused freely. Proprietary and non-commercial
+sources have `"publish": false`; mind their terms before using them locally.

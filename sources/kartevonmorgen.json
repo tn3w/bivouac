@@ -37,6 +37,7 @@
   "categories": [
     "{parent.category}"
   ],
+  "water": "drinkable",
   "free": true,
   "link": "https://kartevonmorgen.org/#/?entry={id}"
 }

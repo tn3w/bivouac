@@ -506,6 +506,8 @@ def place(layer, record, context, tables, box):
         "lon": round(lon, 6),
         "categories": categories,
         "free": free if isinstance(free, bool) else None,
+        "water": first("water") if "water" in categories else None,
+        "shelter": first("shelter") if "shelter" in categories else None,
         "url": first("link"),
         "license": first("license"),
         "details": scrub(

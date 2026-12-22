@@ -28,6 +28,13 @@
       }
     }
   ],
+  "shelter": {
+    "from": "{type.type-code}",
+    "map": {
+      "301": "lean-to",
+      "302": "hut"
+    }
+  },
   "free": "{properties.free-use?}",
   "link": "https://lipas.fi/liikuntapaikat/{lipas-id}",
   "drop": [

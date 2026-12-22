@@ -28,6 +28,38 @@
       }
     }
   ],
+  "water": {
+    "from": "{properties.type.valeur}",
+    "map": {
+      "point d'eau": "treat"
+    }
+  },
+  "shelter": [
+    {
+      "from": "{properties.info_comp.manque_un_mur.valeur}",
+      "map": {
+        "Oui": "lean-to"
+      }
+    },
+    {
+      "from": "{properties.type.valeur}",
+      "map": {
+        "cabane non gardée": "hut",
+        "refuge gardé": "staffed",
+        "gîte d'étape": "staffed",
+        "abri naturel": "natural"
+      }
+    }
+  ],
+  "require": {
+    "{properties.etat.id}": [
+      "ouverture",
+      "intermittent",
+      "cle_a_recuperer",
+      "NULL",
+      null
+    ]
+  },
   "free": {
     "from": "{properties.type.valeur}",
     "map": {

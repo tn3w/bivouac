@@ -27,6 +27,18 @@
       }
     }
   ],
+  "water": {
+    "from": "{waypoint_type}",
+    "map": {
+      "waterpoint": "treat"
+    }
+  },
+  "shelter": {
+    "from": "{waypoint_type}",
+    "map": {
+      "gite": "staffed"
+    }
+  },
   "link": "https://www.camptocamp.org/waypoints/{document_id}",
   "require": {
     "{license.id}": [

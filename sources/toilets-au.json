@@ -36,6 +36,7 @@
       }
     }
   ],
+  "water": "drinkable",
   "free": {
     "from": "{PaymentRequired}",
     "map": {

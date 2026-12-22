@@ -35,6 +35,13 @@
       }
     }
   ],
+  "shelter": {
+    "from": "{properties.facil_ty_k}",
+    "map": {
+      "3012": "lean-to",
+      "1132": "roof"
+    }
+  },
   "free": {
     "from": "{properties.betaling}",
     "map": {

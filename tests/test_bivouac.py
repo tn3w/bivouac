@@ -158,6 +158,8 @@ def test_place_maps_fields_and_removes_personal_data():
         "lon": 13.4,
         "categories": ["toilet"],
         "free": True,
+        "water": None,
+        "shelter": None,
         "url": "https://example.org/node/7",
         "license": "ODbL-1.0",
         "details": {
@@ -569,6 +571,8 @@ def test_source_definitions_are_complete():
         "projection",
         "categories",
         "free",
+        "water",
+        "shelter",
         "link",
         "details",
         "drop",
@@ -599,7 +603,69 @@ def test_source_definitions_are_complete():
         assert all(
             source[field] for field in ("homepage", "region", "license", "attribution")
         )
-        assert source["publish"] or source["license"] == "proprietary", name
+        closed = source["license"] == "proprietary" or "-NC-" in source["license"]
+        assert source["publish"] != closed, name
+
+
+def classify(name, record, field):
+    layer = {**fetch.read_sources()[name], "lat": "50", "lon": "10", "id": "1"}
+    layer.pop("geometry", None)
+    found = fetch.place(layer, record, {}, {}, fetch.WORLD)
+    return found[field]
+
+
+@pytest.mark.parametrize(
+    "tags, expected",
+    [
+        ({"amenity": "drinking_water"}, "drinkable"),
+        ({"amenity": "drinking_water", "drinking_water": "no"}, "undrinkable"),
+        ({"man_made": "water_well"}, "treat"),
+        ({"man_made": "water_well", "drinking_water": "no"}, "undrinkable"),
+        ({"man_made": "water_tap", "drinking_water": "yes"}, "drinkable"),
+        ({"natural": "spring", "drinking_water": "unknown"}, "treat"),
+        (
+            {"natural": "spring", "drinking_water": "yes", "drinking_water:legal": "no"},
+            "treat",
+        ),
+        ({"amenity": "toilets", "drinking_water": "no"}, None),
+    ],
+)
+def test_osm_water_is_classified_by_safety(tags, expected):
+    assert classify("osm", {"tags": tags}, "water") == expected
+
+
+@pytest.mark.parametrize(
+    "tags, expected",
+    [
+        ({"tourism": "wilderness_hut"}, "hut"),
+        ({"tourism": "alpine_hut"}, "staffed"),
+        ({"amenity": "hunting_stand"}, "hide"),
+        ({"amenity": "shelter", "shelter_type": "public_transport"}, "stop"),
+        ({"amenity": "shelter", "shelter_type": "lean_to"}, "lean-to"),
+        ({"amenity": "shelter"}, None),
+    ],
+)
+def test_osm_shelters_are_told_apart(tags, expected):
+    assert classify("osm", {"tags": tags}, "shelter") == expected
+
+
+def test_refuges_drops_destroyed_huts_and_marks_missing_walls():
+    def hut(state, wall):
+        return {
+            "properties": {
+                "type": {"valeur": "cabane non gardée"},
+                "etat": {"id": state},
+                "info_comp": {"manque_un_mur": {"valeur": wall}},
+            }
+        }
+
+    source = fetch.read_sources()["refuges"]
+    assert fetch.allowed(source, hut("ouverture", "Non"))
+    assert fetch.allowed(source, hut(None, "Non"))
+    assert not fetch.allowed(source, hut("detruit", "Non"))
+    assert not fetch.allowed(source, hut("fermeture", "Non"))
+    assert classify("refuges", hut("ouverture", "Oui"), "shelter") == "lean-to"
+    assert classify("refuges", hut("ouverture", "Non"), "shelter") == "hut"
 
 
 def write_raw(folder, records):
@@ -622,6 +688,8 @@ def spot(source, identifier, lat, lon, categories=("water",), name=None, free=No
         "lon": lon,
         "categories": list(categories),
         "free": free,
+        "water": None,
+        "shelter": None,
         "url": f"https://{source}/{identifier}",
         "license": f"{source}-license",
         "details": {"from": source},
@@ -689,6 +757,24 @@ def test_places_of_different_sources_within_30_meters_merge(tmp_path):
     }
     assert merged["details"] == {"small": {"from": "small"}, "large": {"from": "large"}}
     assert (merged["lat"], merged["lon"]) == (52.5, 13.4)
+
+
+@pytest.mark.parametrize(
+    "first, second, expected",
+    [
+        ("drinkable", "undrinkable", "undrinkable"),
+        ("treat", "drinkable", "treat"),
+        (None, "drinkable", "drinkable"),
+        (None, None, None),
+    ],
+)
+def test_merging_keeps_the_more_cautious_water(tmp_path, first, second, expected):
+    one = {**spot("one", "1", 52.5, 13.4), "water": first}
+    two = {**spot("two", "2", 52.5, 13.4), "water": second, "shelter": "hut"}
+    _, database = unified(tmp_path, [one, two])
+
+    rows = database.execute("SELECT water, shelter FROM places").fetchall()
+    assert rows == [(expected, "hut")]
 
 
 def test_places_stay_apart_when_far_different_or_from_one_source(tmp_path):
@@ -796,6 +882,7 @@ def test_countries_come_from_border_rings_with_enclaves_and_coast_tolerance():
 
     assert list(unify.locate(spots, borders)) == ["AA", "BB", "AA", "other"]
     assert list(unify.locate(spots[:0], borders)) == []
+    assert list(unify.locate(spots[:1], [("-99", square)])) == ["other"]
 
 
 def read_gpx(archive, name, folder):
@@ -810,7 +897,7 @@ def read_gpx(archive, name, folder):
 
 def test_exports_open_in_gdal(tmp_path):
     records = [
-        spot("one", "1", 52.5, 13.4, name='Tap <"&> \x07'),
+        {**spot("one", "1", 52.5, 13.4, name='Tap <"&> \x07'), "water": "treat"},
         spot("two", "2", 52.5, 13.4, ("water", "toilet"), free=True),
         spot("two", "3", -33.9, 151.2, ("camping",)),
     ]
@@ -838,7 +925,7 @@ def test_exports_open_in_gdal(tmp_path):
     waypoints = read_gpx(tmp_path / "DE.gpx.zip", "water.gpx", tmp_path)
     assert waypoints == [
         {
-            "name": 'Tap <"&> ',
+            "name": 'Tap <"&>  (treat)',
             "desc": "free: yes; toilet, water; one, two",
             "link1_href": "https://one/1",
             "sym": "Drinking Water",
@@ -848,6 +935,7 @@ def test_exports_open_in_gdal(tmp_path):
     assert read_gpx(tmp_path / "DE.gpx.zip", "toilet.gpx", tmp_path)[0]["sym"] == "Flag"
     features = json.loads(gzip.decompress((tmp_path / "water.geojson.gz").read_bytes()))
     assert features["features"][0]["geometry"]["coordinates"] == [13.4, 52.5]
+    assert features["features"][0]["properties"]["water"] == "treat"
 
 
 def run(script, *arguments):

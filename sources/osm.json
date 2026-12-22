@@ -243,6 +243,78 @@
       }
     }
   ],
+  "water": [
+    {
+      "from": "{tags.drinking_water}",
+      "map": {
+        "no": "undrinkable"
+      }
+    },
+    {
+      "from": "{tags.drinking_water:legal}",
+      "map": {
+        "no": "treat"
+      }
+    },
+    {
+      "from": "{tags.drinking_water}",
+      "map": {
+        "yes": "drinkable",
+        "untreated": "treat"
+      }
+    },
+    {
+      "from": "{tags.amenity}",
+      "map": {
+        "drinking_water": "drinkable",
+        "water_point": "drinkable"
+      }
+    },
+    {
+      "from": "{tags.man_made}",
+      "map": {
+        "water_tap": "treat",
+        "water_well": "treat"
+      }
+    },
+    {
+      "from": "{tags.natural}",
+      "map": {
+        "spring": "treat"
+      }
+    }
+  ],
+  "shelter": [
+    {
+      "from": "{tags.tourism}",
+      "map": {
+        "wilderness_hut": "hut",
+        "alpine_hut": "staffed"
+      }
+    },
+    {
+      "from": "{tags.amenity}",
+      "map": {
+        "hunting_stand": "hide"
+      }
+    },
+    {
+      "from": "{tags.shelter_type}",
+      "map": {
+        "basic_hut": "hut",
+        "lean_to": "lean-to",
+        "rock_shelter": "natural",
+        "public_transport": "stop",
+        "weather_shelter": "roof",
+        "picnic_shelter": "roof",
+        "gazebo": "roof",
+        "pavilion": "roof",
+        "pergola": "roof",
+        "sun_shelter": "roof",
+        "roof": "roof"
+      }
+    }
+  ],
   "free": {
     "from": "{tags.fee}",
     "map": {

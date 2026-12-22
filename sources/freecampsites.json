@@ -3,7 +3,7 @@
   "region": "North America",
   "license": "proprietary",
   "attribution": "freecampsites.net",
-  "publish": true,
+  "publish": false,
   "minutes": 45,
   "coverage": [
     -170,

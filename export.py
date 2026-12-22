@@ -12,7 +12,9 @@ from fetch import ROOT
 
 FREE = {None: "unknown", 0: "no", 1: "yes"}
 UNPRINTABLE = dict.fromkeys(set(range(32)) - {9, 10, 13})
-PLACES = "SELECT id, name, lat, lon, categories, free, sources FROM places"
+PLACES = """
+    SELECT id, name, lat, lon, categories, free, water, shelter, sources FROM places
+"""
 GPX_START = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     '<gpx version="1.1" creator="bivouac" xmlns="http://www.topografix.com/GPX/1/1">\n'
@@ -21,11 +23,14 @@ GPX_START = (
 
 def write_geojson(database, folder):
     files = {}
-    for place, name, lat, lon, categories, free, sources in database.execute(PLACES):
+    for row in database.execute(PLACES):
+        place, name, lat, lon, categories, free, water, shelter, sources = row
         properties = {
             "id": place,
             "name": name,
             "free": None if free is None else bool(free),
+            "water": water,
+            "shelter": shelter,
             "categories": json.loads(categories),
             "sources": json.loads(sources),
         }
@@ -46,14 +51,15 @@ def write_geojson(database, folder):
 
 
 def waypoint(row, category, symbols):
-    _, name, lat, lon, categories, free, sources = row
+    _, name, lat, lon, categories, free, water, shelter, sources = row
+    kind = {"water": water, "shelter": shelter}.get(category)
     sources = json.loads(sources)
     names = ", ".join(source["source"] for source in sources)
     kinds = ", ".join(json.loads(categories))
     description = f"free: {FREE[free]}; {kinds}; {names}"
     links = [source["url"] for source in sources if source["url"]]
     link = f"<link href={quoteattr(links[0])}/>" if links else ""
-    title = (name or category).translate(UNPRINTABLE)
+    title = (name or category).translate(UNPRINTABLE) + (f" ({kind})" if kind else "")
     return (
         f'<wpt lat="{lat}" lon="{lon}"><name>{escape(title)}</name>'
         f"<desc>{escape(description)}</desc>{link}"

@@ -3,7 +3,7 @@
   "region": "world",
   "license": "CC-BY-NC-SA-4.0",
   "attribution": "Falling Fruit and its data sources",
-  "publish": true,
+  "publish": false,
   "tables": {
     "type_names": {
       "url": "https://fallingfruit.org/types.csv.bz2",
