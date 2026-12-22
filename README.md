@@ -74,7 +74,8 @@ python -m pytest
 ```
 
 `--published` keeps only the sources a release may contain, `--pages 2` limits paged
-services, and source names after `fetch.py` select single sources.
+services, and source names after `fetch.py` select single sources. `--extract area.osm.pbf`
+reads OSM from a local file instead of downloading every extract the area touches.
 
 ## Sources
 

@@ -233,6 +233,8 @@ def download(layer, scope, folder):
     url = re.sub(r"&\w+=(?=&|$)", "", fill(layer["url"], scope))
     body = filled(layer.get("body"), scope)
     stream = layer.get("stream", False)
+    if stream and Path(url).is_file():
+        return Path(url)
 
     pause = 0
     for attempt in range(6):
@@ -304,7 +306,7 @@ def outline(entity, centers):
 def read_osm(path, _, layer):
     tags = wanted_tags(layer)
     filtered = f"{path}.filtered.osm.pbf"
-    with osmium.BackReferenceWriter(filtered, ref_src=str(path)) as writer:
+    with osmium.BackReferenceWriter(filtered, str(path), overwrite=True) as writer:
         matching = osmium.filter.TagFilter(*tags)
         for entity in osmium.FileProcessor(str(path)).with_filter(matching):
             writer.add(entity)
@@ -570,6 +572,10 @@ def read_sources(published=False, names=()):
     }
 
 
+def from_extract(source, path):
+    return {**source, "parent": {"values": [{}]}, "coverage": None, "url": str(path)}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Download places from sources/*.json")
     parser.add_argument("sources", nargs="*", help="source names, default all")
@@ -579,6 +585,7 @@ def main():
     )
     parser.add_argument("--pages", type=int, default=EVERY_PAGE, help="page limit")
     parser.add_argument("--shard", default="0/1", help="index/count of parallel jobs")
+    parser.add_argument("--extract", type=Path, help="local OSM file for this area")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "raw")
     arguments = parser.parse_args()
 
@@ -587,6 +594,8 @@ def main():
     box = tuple(map(float, arguments.bbox.split(",")))
     shard = tuple(map(int, arguments.shard.split("/")))
     for name, source in read_sources(arguments.published, arguments.sources).items():
+        if name == "osm" and arguments.extract:
+            source = from_extract(source, arguments.extract)
         export(name, source, box, arguments.pages, shard, arguments.out)
 
 
