@@ -101,6 +101,14 @@ def convert(rule, value, tables):
     return table.get(text(value), rule.get("default"))
 
 
+def allowed(rule, record):
+    required = rule.get("require", {}).items()
+    excluded = rule.get("exclude", {}).items()
+    return all(fill(field, record) in values for field, values in required) and not any(
+        fill(field, record) in values for field, values in excluded
+    )
+
+
 def evaluate(rule, record, tables):
     if isinstance(rule, str):
         return fill(rule, record)
@@ -109,6 +117,8 @@ def evaluate(rule, record, tables):
         return [value for part in parts for value in listed(part)]
     if not isinstance(rule, dict):
         return rule
+    if not allowed(rule, record):
+        return []
 
     values = listed(evaluate(rule["from"], record, tables))
     if "split" in rule:
@@ -426,11 +436,6 @@ def gather(layer, context, limit, errors, areas):
     with ThreadPoolExecutor(layer.get("workers", 4)) as pool:
         for batch in pool.map(lambda area: list(work(area)), areas):
             yield from batch
-
-
-def allowed(layer, record):
-    required = layer.get("require", {}).items()
-    return all(fill(field, record) in values for field, values in required)
 
 
 def stable_hash(value):

@@ -88,6 +88,11 @@ def test_evaluate_maps_splits_joins_and_flattens():
         {"from": ["{nothing}", "{kind}", "{ids}"], "first": True}, record, {}
     ) == ["PN"]
     assert fetch.evaluate(True, record, {}) is True
+    assert fetch.evaluate({**kinds, "require": {"{price}": [1]}}, record, {}) == []
+    assert fetch.evaluate({**kinds, "exclude": {"{price}": [0]}}, record, {}) == []
+    assert fetch.evaluate({**kinds, "exclude": {"{price}": [1]}}, record, {}) == [
+        "camping"
+    ]
 
 
 def test_geometry_helpers():
@@ -556,6 +561,7 @@ def test_source_definitions_are_complete():
         "values",
         "parent",
         "require",
+        "exclude",
         "coverage",
         "grid",
         "workers",
@@ -611,7 +617,34 @@ def classify(name, record, field):
     layer = {**fetch.read_sources()[name], "lat": "50", "lon": "10", "id": "1"}
     layer.pop("geometry", None)
     found = fetch.place(layer, record, {}, {}, fetch.WORLD)
-    return found[field]
+    return found and found[field]
+
+
+@pytest.mark.parametrize(
+    "tags, expected",
+    [
+        ({"highway": "rest_area"}, ["parking"]),
+        ({"amenity": "parking", "motorhome": "designated"}, ["parking"]),
+        ({"amenity": "parking", "motorhome": "yes", "access": "private"}, None),
+        ({"amenity": "parking"}, None),
+        ({"amenity": "fuel", "caravan": "yes"}, None),
+        ({"amenity": "cafe", "internet_access": "wlan"}, ["wifi"]),
+        (
+            {
+                "amenity": "cafe",
+                "internet_access": "wlan",
+                "internet_access:fee": "yes",
+            },
+            None,
+        ),
+        ({"natural": "tree", "species": "Malus domestica"}, ["fruit"]),
+        ({"natural": "tree", "genus": "Juglans", "access": "private"}, None),
+        ({"natural": "tree", "species": "Prunus serrulata"}, None),
+        ({"landuse": "orchard", "produce": "apple"}, None),
+    ],
+)
+def test_osm_parking_wifi_and_fruit_are_usable(tags, expected):
+    assert classify("osm", {"tags": tags}, "categories") == expected
 
 
 @pytest.mark.parametrize(

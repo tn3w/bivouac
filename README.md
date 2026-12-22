@@ -111,9 +111,10 @@ the area, and which fields become `id`, `name`, position, `categories`, `free` a
 | `tables`   | lookups built from other requests, usable as `map` |
 | `minutes`  | time limit of a slow crawl; cells left over are listed as errors        |
 | `world`    | keys that replace the others when the whole world is asked for          |
-| `require`  | values a field must have |
+| `require`  | values a field must have; `exclude` the ones it must not have |
 | fields     | `"{path.to.0.field}"`, a constant, or `from` with `map`, `default`, |
-|            | `split`, `join`, `first`; `geometry` and `projection` instead of lat, lon |
+|            | `split`, `join`, `first`, `require`, `exclude`; |
+|            | `geometry` and `projection` instead of lat, lon |
 | `water`    | rule for `drinkable`, `treat` or `undrinkable`, for water places only |
 | `shelter`  | rule for the kind of shelter, for shelter places only |
 | `drop`     | keys removed from `details`; e-mail addresses and phone numbers always go |

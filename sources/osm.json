@@ -166,7 +166,12 @@
     "url": "https://download.openstreetmap.fr/extracts/{parent.name}-latest.osm.pbf"
   },
   "id": "{type}/{id}",
-  "name": "{tags.name}",
+  "name": [
+    "{tags.name}",
+    "{tags.species}",
+    "{tags.taxon}",
+    "{tags.genus}"
+  ],
   "lat": "{lat}",
   "lon": "{lon}",
   "categories": [
@@ -240,6 +245,235 @@
       "from": "{tags.internet_access:fee}",
       "map": {
         "no": "wifi"
+      }
+    },
+    {
+      "from": "{tags.internet_access}",
+      "map": {
+        "wlan": "wifi"
+      },
+      "exclude": {
+        "{tags.access}": [
+          "private",
+          "no"
+        ],
+        "{tags.internet_access:fee}": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "from": "{tags.highway}",
+      "map": {
+        "rest_area": "parking",
+        "services": "parking"
+      },
+      "exclude": {
+        "{tags.access}": [
+          "private",
+          "no"
+        ]
+      }
+    },
+    {
+      "from": "{tags.parking}",
+      "map": {
+        "layby": "parking"
+      },
+      "exclude": {
+        "{tags.access}": [
+          "private",
+          "no"
+        ]
+      }
+    },
+    {
+      "from": "{tags.motorhome}",
+      "map": {
+        "yes": "parking",
+        "designated": "parking"
+      },
+      "require": {
+        "{tags.amenity}": [
+          "parking"
+        ]
+      },
+      "exclude": {
+        "{tags.access}": [
+          "private",
+          "no"
+        ]
+      }
+    },
+    {
+      "from": "{tags.caravan}",
+      "map": {
+        "yes": "parking",
+        "designated": "parking"
+      },
+      "require": {
+        "{tags.amenity}": [
+          "parking"
+        ]
+      },
+      "exclude": {
+        "{tags.access}": [
+          "private",
+          "no"
+        ]
+      }
+    },
+    {
+      "from": "{tags.species}",
+      "map": {
+        "Malus domestica": "fruit",
+        "Malus sylvestris": "fruit",
+        "Pyrus communis": "fruit",
+        "Pyrus pyraster": "fruit",
+        "Prunus avium": "fruit",
+        "Prunus cerasus": "fruit",
+        "Prunus domestica": "fruit",
+        "Prunus cerasifera": "fruit",
+        "Prunus spinosa": "fruit",
+        "Prunus armeniaca": "fruit",
+        "Prunus persica": "fruit",
+        "Prunus dulcis": "fruit",
+        "Cydonia oblonga": "fruit",
+        "Mespilus germanica": "fruit",
+        "Juglans regia": "fruit",
+        "Juglans nigra": "fruit",
+        "Castanea sativa": "fruit",
+        "Corylus avellana": "fruit",
+        "Corylus colurna": "fruit",
+        "Morus alba": "fruit",
+        "Morus nigra": "fruit",
+        "Morus rubra": "fruit",
+        "Ficus carica": "fruit",
+        "Cornus mas": "fruit",
+        "Diospyros kaki": "fruit",
+        "Punica granatum": "fruit",
+        "Olea europaea": "fruit",
+        "Cocos nucifera": "fruit",
+        "Mangifera indica": "fruit",
+        "Persea americana": "fruit"
+      },
+      "require": {
+        "{tags.natural}": [
+          "tree",
+          "shrub"
+        ]
+      },
+      "exclude": {
+        "{tags.access}": [
+          "private",
+          "no"
+        ]
+      }
+    },
+    {
+      "from": "{tags.taxon}",
+      "map": {
+        "Malus domestica": "fruit",
+        "Malus sylvestris": "fruit",
+        "Pyrus communis": "fruit",
+        "Pyrus pyraster": "fruit",
+        "Prunus avium": "fruit",
+        "Prunus cerasus": "fruit",
+        "Prunus domestica": "fruit",
+        "Prunus cerasifera": "fruit",
+        "Prunus spinosa": "fruit",
+        "Prunus armeniaca": "fruit",
+        "Prunus persica": "fruit",
+        "Prunus dulcis": "fruit",
+        "Cydonia oblonga": "fruit",
+        "Mespilus germanica": "fruit",
+        "Juglans regia": "fruit",
+        "Juglans nigra": "fruit",
+        "Castanea sativa": "fruit",
+        "Corylus avellana": "fruit",
+        "Corylus colurna": "fruit",
+        "Morus alba": "fruit",
+        "Morus nigra": "fruit",
+        "Morus rubra": "fruit",
+        "Ficus carica": "fruit",
+        "Cornus mas": "fruit",
+        "Diospyros kaki": "fruit",
+        "Punica granatum": "fruit",
+        "Olea europaea": "fruit",
+        "Cocos nucifera": "fruit",
+        "Mangifera indica": "fruit",
+        "Persea americana": "fruit"
+      },
+      "require": {
+        "{tags.natural}": [
+          "tree",
+          "shrub"
+        ]
+      },
+      "exclude": {
+        "{tags.access}": [
+          "private",
+          "no"
+        ]
+      }
+    },
+    {
+      "from": "{tags.genus}",
+      "map": {
+        "Malus": "fruit",
+        "Juglans": "fruit",
+        "Castanea": "fruit",
+        "Morus": "fruit",
+        "Mespilus": "fruit",
+        "Cydonia": "fruit"
+      },
+      "require": {
+        "{tags.natural}": [
+          "tree",
+          "shrub"
+        ]
+      },
+      "exclude": {
+        "{tags.access}": [
+          "private",
+          "no"
+        ]
+      }
+    },
+    {
+      "from": "{tags.produce}",
+      "map": {
+        "apple": "fruit",
+        "pear": "fruit",
+        "plum": "fruit",
+        "cherry": "fruit",
+        "peach": "fruit",
+        "apricot": "fruit",
+        "quince": "fruit",
+        "fig": "fruit",
+        "mulberry": "fruit",
+        "walnut": "fruit",
+        "hazelnut": "fruit",
+        "chestnut": "fruit",
+        "almond": "fruit",
+        "orange": "fruit",
+        "lemon": "fruit",
+        "olive": "fruit",
+        "date": "fruit",
+        "coconut": "fruit",
+        "mango": "fruit"
+      },
+      "require": {
+        "{tags.natural}": [
+          "tree",
+          "shrub"
+        ]
+      },
+      "exclude": {
+        "{tags.access}": [
+          "private",
+          "no"
+        ]
       }
     }
   ],
